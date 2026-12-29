@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#07151b" />
-  <meta name="description" content="心象卡｜抽一张图、配一个词，写下此刻念头，顺手存张签图。" />
+  <meta name="description" content="心象卡｜抽图配词，写一句此刻的想法，顺手存成签图。" />
   <title>心象卡 · 凭直觉选一张图一个词 | 玉瑶司</title>
   <style>
     :root {
@@ -2311,7 +2311,7 @@
         <div class="intro-sub">玉瑶司 · 八十八象</div>
       </div>
       <div class="intro-foot">
-        <div class="intro-tap-pill">轻触屏幕 · 收拢成阵</div>
+        <div class="intro-tap-pill">轻触屏幕 · 开始</div>
       </div>
     </div>
 
@@ -2357,11 +2357,11 @@
         <circle cx="98" cy="19" r="13" fill="url(#sun)" />
       </svg>
       <h1 id="title">心象卡</h1>
-      <div id="sub" class="sub">想着最近那件事，左右滑着挑一张</div>
+      <div id="sub" class="sub">可以想着最近的事，左右滑动挑一张</div>
       <button type="button" class="pool-toggle-pill" id="deckPoolToggle" hidden></button>
     </div>
 
-    <section id="stage" aria-label="可先洗牌，左右拖动或用方向键选牌，点击任意一张牌翻开">
+    <section id="stage" aria-label="先洗牌也行，拖动或用方向键选牌，点一张翻开">
       <div class="fan-aura-flow" id="fanAuraFlow" aria-hidden="true"></div>
       <div id="fan"></div>
       <div id="solo"></div>
@@ -2405,7 +2405,7 @@
 
       <div class="q-bottom">
         <button class="btn-ghost" type="button" id="qPrev">上一题</button>
-        <span class="q-bottom-note" id="qSubNote">懒得选就跳过</span>
+        <span class="q-bottom-note" id="qSubNote">选不出来就跳过</span>
         <button class="btn-ghost" type="button" id="qSkip">跳过</button>
       </div>
     </section>
@@ -2487,18 +2487,18 @@
 
       <div hidden class="result-card drawer-panel" id="panelEdit">
         <div class="picker-sec-title">
-          <span id="pickerLabel">推荐字卡 · 点一下直接换图</span>
+          <span id="pickerLabel">推荐字卡 · 点一下换图</span>
           <button type="button" class="picker-toggle-link" id="pickerPoolToggle">展开全 60 字卡</button>
         </div>
         <div class="word-picker-row" id="wordPickerRow"></div>
 
         <div class="drawer-quote-sep">
-          <p style="font-family:var(--font-sans);font-size:12.5px;color:var(--ivory-muted);margin:0 0 8px;">想写一句自己的话？填在这里会印到海报下方，留空就用原卡的话。</p>
+          <p style="font-family:var(--font-sans);font-size:12.5px;color:var(--ivory-muted);margin:0 0 8px;">自己的话写在这里，会印到海报下方；留空就用原卡的话。</p>
           <textarea
             id="customNoteInput"
             class="compose-textarea"
             maxlength="60"
-            placeholder="例如：今天先到这儿，早点吃饭。"
+            placeholder="例如：外卖到了，先吃饭。"
           ></textarea>
           <div class="compose-meta-row">
             <span style="color:var(--ivory-muted);font-size:12px;">最多 60 字</span>
@@ -2511,7 +2511,7 @@
         </div>
       </div>
 
-      <p class="revisit-note">每日一卡 · 明天再来抽一张</p>
+      <p class="revisit-note">每日一卡 · 明天再来</p>
       <p class="compliance-note">仅供娱乐参考</p>
     </section>
 
@@ -2526,10 +2526,10 @@
     <div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true" aria-label="玩法说明">
       <div class="modal-box">
         <h2>怎么玩</h2>
-        <p>壹　左右滑牌或洗牌，凭第一眼挑一张图卡（点图能放大，不合眼缘随时换一张）。</p>
-        <p>贰　随手点两道小题（懒得选也能直接跳过），帮你缩小待会儿摇词的范围。</p>
-        <p>叁　转一下罗盘摇出一个字卡，和刚才那张图凑成这一签。</p>
-        <p>肆　存张海报发个帖，觉得不搭还能点「不搭，先放着」。偶尔会撞见「大吉 · 隐藏签」。全程只在本地跑，不传任何记录。</p>
+        <p>壹　左右滑牌，或者先洗牌；点图可放大，选好后也能换。</p>
+        <p>贰　两道小题点一下，待会儿摇词会缩小范围；不答也能跳过。</p>
+        <p>叁　转罗盘摇一张字卡，和刚才的图凑成这一签。</p>
+        <p>肆　海报可保存、可发帖，不合适就点「不搭，先放着」。偶尔会出「大吉 · 隐藏签」。记录只留在本地，不会上传。</p>
         <button class="btn-primary" type="button" id="closeGuide">知道了</button>
       </div>
     </div>
@@ -3284,7 +3284,7 @@
           if (status === "ready") {
             img.classList.add("is-loaded");
             const label = document.createElement("span");
-            label.innerHTML = id + "号图<small>点击放大</small>";
+            label.innerHTML = id + "号图<small>点击图片放大</small>";
             setChildren(recall, [img, label]);
             recall.onclick = function () { enlargeFromCurrent(null); };
           } else {
@@ -3302,9 +3302,9 @@
             img.classList.add("is-ready-now");
             setChildren(frontFace, [img]);
           }
-          $("sub").textContent = "点图能放大，不顺眼就换一张";
+          $("sub").textContent = "点图片可以放大，看着不合适就换";
         } else if (status === "failed") {
-          $("sub").textContent = "图片加载受阻，可点击重试";
+          $("sub").textContent = "图片没加载出来，点一下重试";
           const fb = document.createElement("div");
           fb.className = "flip-fallback";
           fb.innerHTML = "<span>图号</span><strong>" + id + "</strong>";
@@ -3666,7 +3666,7 @@
         try {
           if (reduced || !fan.animate) { tone(2); return; }
           controls.forEach(function (b) { b.disabled = true; });
-          if (label) label.textContent = "洗牌中";
+          if (label) label.textContent = "洗牌中…";
           const cards = poolSlots;
           const w = cards[poolHalf].offsetWidth || 150;
           const span = Math.min(w * 1.18, window.innerWidth * 0.30);
@@ -3842,7 +3842,7 @@
 
         // Hold face-down showing gold card-back until JPG is downloaded & decoded (max 1500ms)!
         flipCard.classList.add("is-loading");
-        $("sub").textContent = "翻开看看…";
+        $("sub").textContent = "翻开这张…";
         let flipped = false;
         function proceed() {
           if (flipped) return;
@@ -3940,7 +3940,7 @@
                 if (bar && opt.echo) {
                   bar.textContent = opt.echo;
                   bar.classList.add("is-visible");
-                  $("qHint").textContent = "点这句直接下一题";
+                  $("qHint").textContent = "点这句，直接下一题";
                 }
                 pendingNext = function () {
                   clearEcho();
@@ -4325,7 +4325,7 @@
         ctx.font = "600 32px " + sans;
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        const headingTxt = customNote ? "留给自己的一句话" : (isRareCard ? "大吉 · 隐藏签" : "今日小动作");
+        const headingTxt = customNote ? "写一句留给自己" : (isRareCard ? "大吉 · 隐藏签" : "今日小动作");
         ctx.fillText(headingTxt, panelX + 42, cy + padTop + 16);
 
         ctx.strokeStyle = isRareCard ? "rgba(196, 156, 76, 0.42)" : "rgba(232, 204, 148, 0.42)";
@@ -4367,7 +4367,7 @@
 
         ctx.fillStyle = "rgba(220, 234, 224, 0.90)";
         ctx.font = "400 28px " + sans;
-        ctx.fillText(stampDate + "  ·  报个图号，看看谁一样", W / 2, footerDividerY + 114);
+        ctx.fillText(stampDate + "  ·  带上图号发出去，看看谁抽到同一张", W / 2, footerDividerY + 114);
 
         ctx.fillStyle = "rgba(198, 214, 206, 0.70)";
         ctx.font = "400 25px " + sans;
@@ -4435,7 +4435,7 @@
 
         $("pickerLabel").textContent = (pickerShowAll || !hasRec)
           ? "全部 " + entries.length + " 张字卡 · 点一下换图"
-          : "顺手的推荐字卡 · 点一下换图";
+          : "推荐字卡 · 点一下换张图";
         $("pickerPoolToggle").hidden = !hasRec;
         $("pickerPoolToggle").textContent = pickerShowAll ? "只看推荐" : "展开全 " + entries.length + " 字卡";
 
@@ -4542,7 +4542,7 @@
 
         const pWord = document.createElement("p");
         pWord.className = "is-closing";
-        pWord.textContent = wordText + " · " + (customNote ? "留给自己的一句话" : (isRareNow ? "大吉 · 隐藏签" : "今日小动作"));
+        pWord.textContent = wordText + " · " + (customNote ? "写一句留给自己" : (isRareNow ? "大吉 · 隐藏签" : "今日小动作"));
         const pAdvice = document.createElement("p");
         pAdvice.textContent = adviceText.replace(/\n/g, " ");
         setChildren($("readingBody"), [pWord, pAdvice]);
@@ -4620,7 +4620,7 @@
       $("btnCopyChain").onclick = function () {
         if (!currentChainText) return;
         copyTextCompat(currentChainText).then(function (ok) {
-          showToast(ok ? "已复制，去发一条试试" : "请长按文字版手动复制");
+          showToast(ok ? "已复制，可以去发帖了" : "长按文字手动复制");
         });
       };
 
@@ -4684,7 +4684,7 @@
           }
           showToast("正在保存；没反应就长按图片存相册");
         } catch (e) {
-          showToast("长按上方图片就能存到相册");
+          showToast("长按上方图片，存到相册");
         }
       };
 
@@ -4779,10 +4779,10 @@
 
         $("title").textContent = ["心象卡", "你的图卡", "抽取字卡", "你的字卡"][p];
         $("sub").textContent = [
-          "想着最近那件事，左右滑着挑一张",
-          "点图能放大，不顺眼就换一张",
-          "凭直觉点一下，摇个词出来",
-          "图和词凑一块儿了，瞧瞧长啥样"
+          "可以想着最近的事，左右滑动挑一张",
+          "点图片可以放大，看着不合适就换",
+          "点一下罗盘，随机摇个词",
+          "图和词配好了，看看这一签"
         ][p];
         go.textContent = ["确认抽卡", "下一步 · 两道小题", "转罗盘抽词", "打开海报"][p];
 
@@ -4857,7 +4857,7 @@
           go.disabled = true;
           go.textContent = "稍等…";
           generateAndShowResult(false).catch(function () {
-            showToast("海报没生成出来，再点一次试试");
+            showToast("海报没生成成功，再点一次");
           }).finally(function () {
             busy = false;
             go.disabled = false;
@@ -4871,7 +4871,7 @@
         pickWordCopy(wordIdx);
         busy = true;
         go.disabled = true;
-        go.textContent = "转着呢…";
+        go.textContent = "罗盘转动中…";
         $("wordRecPanel").hidden = true;
         main.classList.remove("has-rec-words");
         $("deckPoolToggle").hidden = true;
