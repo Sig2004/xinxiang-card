@@ -1,0 +1,5337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07151b" />
+  <meta name="description" content="心象卡｜抽一张图、配一个词，写下此刻念头，顺手存张签图。" />
+  <title>心象卡 · 凭直觉选一张图一个词 | 玉瑶司</title>
+  <style>
+    :root {
+      --bg-deep: #061116;
+      --bg-mid: #0d242a;
+      --jade-core: #4d6b4f;
+      --jade-light: #64896a;
+      --jade-pale: #b9d0bc;
+      --gold-bright: #f5deb0;
+      --gold-warm: #e4c07a;
+      --gold-line: rgba(218, 192, 138, 0.44);
+      --gold-soft: rgba(218, 192, 138, 0.22);
+      --ivory-title: #fff0ce;
+      --ivory-text: #ebe3cf;
+      --ivory-muted: #b6c8bf;
+      --surface-ink: rgba(9, 28, 32, 0.90);
+      --surface-card: rgba(11, 34, 38, 0.92);
+      --ease-apple: cubic-bezier(0.22, 0.82, 0.28, 1);
+      --font-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "STZhongsong", "SimSun", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-deep);
+      color: var(--gold-bright);
+      font-family: var(--font-serif);
+      font-synthesis: weight;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior-y: none;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    main::-webkit-scrollbar {
+      display: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    main {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      height: 100vh;
+      height: 100svh;
+      min-height: 600px;
+      --w: min(16vw, 21.8vh, 212px);
+      text-align: center;
+      background:
+        radial-gradient(ellipse 84% 62% at 50% 48%, rgba(34, 84, 82, 0.72) 0%, rgba(14, 42, 48, 0.88) 46%, rgba(7, 22, 28, 0.97) 78%, #050f14 100%);
+    }
+
+    /* Static atmospheric mist (zero GPU churn when idle) */
+    .bg-mist {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 42% at 50% 18%, rgba(118, 166, 134, 0.11) 0%, transparent 70%),
+        radial-gradient(ellipse 76% 48% at 50% 60%, rgba(95, 130, 99, 0.13) 0%, transparent 72%),
+        radial-gradient(ellipse 56% 28% at 50% 94%, rgba(224, 192, 122, 0.08) 0%, transparent 74%);
+    }
+
+    canvas#land {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    header, nav, .tools, .row, .step, .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 20;
+      padding: 12px 4.5% 10px;
+      padding-top: max(12px, env(safe-area-inset-top));
+      justify-content: space-between;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 0;
+      transition: transform 160ms var(--ease-apple), opacity 160ms ease;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #fff4cd;
+      outline-offset: 3px;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 19px;
+      letter-spacing: 0.2em;
+      color: var(--ivory-title);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .tools {
+      gap: 10px;
+    }
+
+    .round {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(218, 192, 138, 0.44);
+      background: rgba(8, 25, 30, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-bright);
+    }
+
+    .round:hover {
+      border-color: rgba(245, 222, 176, 0.78);
+      background: rgba(24, 58, 56, 0.85);
+    }
+
+    svg {
+      display: block;
+    }
+
+    .tools svg, .actions svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    /* ==================== LIGHTWEIGHT JADE-GOLD CAPSULE BUTTONS ==================== */
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      min-width: 172px;
+      padding: 0 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(238, 214, 160, 0.76);
+      background: linear-gradient(
+        180deg,
+        rgba(96, 138, 108, 0.96) 0%,
+        rgba(62, 96, 74, 0.97) 54%,
+        rgba(40, 68, 54, 0.98) 100%
+      );
+      color: #fbf3de;
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 246, 218, 0.34),
+        inset 0 0 0 3px rgba(10, 26, 22, 0.24),
+        0 8px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      border-color: rgba(250, 232, 186, 0.94);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 48px;
+      min-width: 112px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 188, 134, 0.48);
+      background: rgba(9, 29, 34, 0.88);
+      color: var(--ivory-text);
+      font-family: var(--font-serif);
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      text-indent: 0.12em;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: rgba(242, 218, 166, 0.78);
+      background: rgba(22, 54, 54, 0.92);
+      color: #fff6e0;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 58px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      letter-spacing: 0.08em;
+      color: var(--ivory-muted);
+    }
+
+    .btn-ghost:hover {
+      color: var(--ivory-title);
+      background: rgba(255, 240, 206, 0.06);
+    }
+
+    /* ==================== STAGE 0-3: CARD DRAW STAGE ==================== */
+    .intro {
+      position: absolute;
+      top: max(70px, 9.6%);
+      left: 0;
+      width: 100%;
+      padding: 0 20px;
+      z-index: 12;
+    }
+
+    .moon {
+      margin: auto;
+      width: 176px;
+      height: 30px;
+      overflow: visible;
+    }
+
+    .intro h1 {
+      font-weight: 500;
+      font-size: clamp(34px, 5.4vh, 56px);
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      line-height: 1.32;
+      margin: 0.8vh 0 0.6vh;
+      color: var(--ivory-title);
+      text-shadow: 0 2px 18px rgba(244, 204, 128, 0.28);
+    }
+
+    .sub {
+      color: #cddbd2;
+      font-family: var(--font-sans);
+      letter-spacing: 0.1em;
+      font-size: clamp(13.5px, 1.7vh, 16px);
+      min-height: 22px;
+    }
+
+    .today-pill {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 2px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(218, 192, 138, 0.26);
+      background: rgba(12, 36, 38, 0.56);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: rgba(235, 222, 188, 0.78);
+    }
+
+    #stage {
+      position: absolute;
+      top: 31%;
+      right: 0;
+      bottom: 20%;
+      left: 0;
+      touch-action: none;
+      cursor: grab;
+      perspective: 1100px;
+    }
+
+    main.has-rec-words #stage {
+      top: 30%;
+      bottom: 40%;
+    }
+
+    main.has-rec-words .orbit {
+      width: min(22.5vh, 190px);
+      height: min(22.5vh, 190px);
+      flex-shrink: 0;
+    }
+
+    main.has-rec-words .orbit strong {
+      font-size: min(4.2vh, 36px);
+    }
+
+    .fan-aura-flow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(88vw, 440px);
+      height: min(44vh, 360px);
+      margin-left: calc(min(88vw, 440px) / -2);
+      margin-top: calc(min(44vh, 360px) / -2);
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 56% 52% at 50% 48%, rgba(138, 188, 148, 0.34) 0%, rgba(77, 107, 79, 0.15) 44%, transparent 72%),
+        radial-gradient(ellipse 36% 28% at 58% 30%, rgba(244, 218, 158, 0.28) 0%, transparent 70%);
+      opacity: 0.85;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 320ms var(--ease-apple), opacity 260ms ease;
+    }
+
+    .fan-aura-flow.is-gathering {
+      opacity: 1;
+      transform: translate3d(0, -14px, 0) scale(1.16);
+      transition: transform 350ms var(--ease-apple), opacity 300ms ease;
+    }
+
+    .fan-aura-flow.is-dim {
+      opacity: 0.42;
+      transform: translate3d(0, 0, 0) scale(0.95);
+    }
+
+    #fan {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      z-index: 2;
+    }
+
+    .card {
+      position: absolute;
+      width: var(--w);
+      height: calc(var(--w) * 1.6667);
+      left: 0;
+      top: 0;
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), var(--y, 0px), 0) rotate(var(--a, 0deg)) scale(var(--sc, 1));
+      transition: transform 340ms var(--ease-apple), opacity 260ms ease, border-color 240ms ease;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.48);
+      border-radius: calc(var(--w) * 0.062);
+      background: #0d1c20;
+      overflow: hidden;
+      border: 1px solid rgba(212, 174, 104, 0.82);
+    }
+
+    #fan.is-dragging .card {
+      transition: none !important;
+      will-change: transform, opacity;
+    }
+
+    #fan.is-anim .card,
+    #fan.mixing .card,
+    #fan.is-drawing .card {
+      will-change: transform, opacity;
+    }
+
+    .card-back-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .card-sheen {
+      position: absolute;
+      top: -12%;
+      right: -65%;
+      bottom: -12%;
+      left: -65%;
+      pointer-events: none;
+      background: linear-gradient(
+        112deg,
+        transparent 32%,
+        rgba(248, 232, 186, 0.28) 48%,
+        rgba(154, 212, 166, 0.22) 55%,
+        transparent 70%
+      );
+      opacity: 0;
+      transform: translate3d(-115%, 0, 0);
+    }
+
+    .card-sheen.is-sweeping {
+      opacity: 1;
+      transform: translate3d(115%, 0, 0);
+      transition: transform 480ms var(--ease-apple), opacity 480ms ease-out;
+    }
+
+    .card.active {
+      border-color: rgba(248, 222, 162, 0.96);
+      box-shadow:
+        0 0 0 1.5px rgba(244, 214, 152, 0.86),
+        0 14px 32px rgba(0, 0, 0, 0.68),
+        0 0 26px rgba(232, 198, 126, 0.28);
+    }
+
+    .card.is-hovered {
+      z-index: 65 !important;
+      opacity: 1 !important;
+      border-color: rgba(252, 230, 174, 0.96);
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), calc(var(--y, 0px) - 22px), 0) rotate(var(--a, 0deg)) scale(1.05);
+      box-shadow:
+        0 0 0 1.5px rgba(250, 226, 170, 0.92),
+        0 16px 34px rgba(0, 0, 0, 0.72),
+        0 0 28px rgba(144, 200, 156, 0.34);
+    }
+
+    #fan.has-hover .card.active {
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), calc(var(--y, 0px) + 10px), 0) rotate(var(--a, 0deg)) scale(0.98);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.58);
+      opacity: 0.86 !important;
+    }
+
+    #fan.has-hover .card.active.is-hovered {
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), calc(var(--y, 0px) - 22px), 0) rotate(var(--a, 0deg)) scale(1.05);
+      opacity: 1 !important;
+    }
+
+    #fan.is-drawing .card.is-picked {
+      z-index: 90 !important;
+      opacity: 1 !important;
+      border-color: rgba(252, 234, 184, 0.98);
+      transform: translate3d(-50%, -50%, 0) translate3d(0, -46px, 0) rotate(0deg) scale(1.10) rotateY(-18deg);
+      box-shadow:
+        0 0 0 2px rgba(252, 234, 184, 0.92),
+        0 22px 44px rgba(0, 0, 0, 0.76),
+        0 0 34px rgba(244, 208, 128, 0.36);
+      transition: transform 350ms var(--ease-apple);
+    }
+
+    #fan.is-drawing .card.is-dismissed {
+      opacity: 0 !important;
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), calc(var(--y, 0px) + 40px), 0) rotate(var(--a, 0deg)) scale(0.88);
+      transition: transform 300ms var(--ease-apple), opacity 240ms ease;
+    }
+
+    .mixing .card {
+      transition: none !important;
+      pointer-events: none;
+    }
+
+    .magic {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      pointer-events: none;
+      color: #ffe29b;
+      z-index: 30;
+    }
+
+    .magic svg {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      margin: auto;
+      width: min(90vw, calc(var(--w) * 2.2));
+      height: auto;
+    }
+
+    .magic i, .flare {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 55;
+      background: #fff4cd;
+      border-radius: 50%;
+      width: 6px;
+      height: 2px;
+    }
+
+    .magic i:nth-child(3n) {
+      width: 4px;
+      height: 4px;
+    }
+
+    .flare {
+      width: 100%;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #fff7cd, transparent);
+    }
+
+    nav {
+      position: absolute;
+      top: 75.2%;
+      left: 0;
+      width: 100%;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    nav button {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(218, 192, 138, 0.28);
+      background: rgba(10, 28, 32, 0.62);
+      font: 300 24px Georgia, serif;
+      color: #fae6bc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    nav button:hover {
+      background: rgba(245, 222, 176, 0.14);
+      border-color: rgba(245, 222, 176, 0.62);
+    }
+
+    .deck-counter {
+      min-width: 68px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      letter-spacing: 0.14em;
+      color: rgba(235, 222, 188, 0.78);
+      text-align: center;
+    }
+
+    .actions {
+      position: absolute;
+      top: 83%;
+      left: 0;
+      width: 100%;
+      gap: 12px;
+      padding: 0 18px;
+      z-index: 12;
+    }
+
+    .step {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      bottom: 14px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: #8ea59f;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .step b {
+      font-weight: 400;
+      transition: color 220ms ease;
+    }
+
+    .step .on {
+      color: var(--gold-bright);
+    }
+
+    .step em {
+      width: 18px;
+      height: 1px;
+      background: rgba(231, 206, 139, 0.34);
+    }
+
+    /* ==================== TRUE 3D DOUBLE-SIDED FLIP (EXACT 3:4 ARTWORK RATIO!) ==================== */
+    #solo {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .reveal-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .reveal-halo {
+      position: absolute;
+      top: -32px;
+      right: -32px;
+      bottom: -32px;
+      left: -32px;
+      border-radius: 28px;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 64% 58% at 50% 48%, rgba(146, 198, 156, 0.38) 0%, rgba(77, 107, 79, 0.16) 44%, transparent 74%),
+        radial-gradient(ellipse 36% 26% at 62% 24%, rgba(244, 218, 158, 0.30) 0%, transparent 72%);
+      opacity: 0.45;
+      transform: scale(0.95);
+      transition: opacity 400ms var(--ease-apple), transform 440ms var(--ease-apple);
+    }
+
+    .reveal-halo.is-burst {
+      opacity: 0.94;
+      transform: scale(1.1);
+    }
+
+    /* Exact 3:4 ratio matches all 88 1086x1448 Oriental watercolor paintings with zero crop */
+    .flip-scene {
+      perspective: 1100px;
+      --fw: min(64vw, 256px, calc(38vh * 0.75));
+      width: var(--fw);
+      height: calc(var(--fw) * 1.3333);
+      cursor: zoom-in;
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transform: translate3d(0, -22px, 0) rotateY(-18deg) scale(1.06);
+      transition: transform 620ms cubic-bezier(0.22, 0.85, 0.28, 1);
+      will-change: transform;
+    }
+
+    .flip-card.is-loading .flip-face--back {
+      animation: cardWaitPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes cardWaitPulse {
+      from { opacity: 0.88; }
+      to { opacity: 1; }
+    }
+
+    .flip-card.is-flipped {
+      transform: translate3d(0, 0, 0) rotateY(180deg) scale(1);
+    }
+
+    .flip-card.is-settled {
+      will-change: auto;
+    }
+
+    .flip-face {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      border-radius: 13px;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 1.5px solid rgba(228, 196, 134, 0.78);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.54);
+    }
+
+    .flip-face--back {
+      background: #0d1c20;
+    }
+
+    .flip-face--front {
+      transform: rotateY(180deg);
+      background: #0c171b;
+    }
+
+    .flip-face--front::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      bottom: 6px;
+      left: 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(232, 206, 152, 0.22);
+      pointer-events: none;
+    }
+
+    .flip-face--front img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .flip-face--front img.is-loaded {
+      opacity: 1;
+    }
+
+    .flip-face--front img.is-ready-now {
+      opacity: 1;
+      transition: none;
+    }
+
+    .flip-fallback {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: radial-gradient(ellipse, #163034, #09171b 78%);
+      color: var(--gold-bright);
+      padding: 16px;
+    }
+
+    .flip-fallback strong {
+      font: 400 44px Georgia, serif;
+      color: var(--ivory-title);
+    }
+
+    .flip-fallback button {
+      margin-top: 4px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-line);
+      color: var(--ivory-text);
+    }
+
+    /* ==================== WORD ORBIT COMPASS ==================== */
+    .orbit {
+      --ow: min(36vh, 74vw, 300px);
+      width: var(--ow);
+      height: var(--ow);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeUp 300ms var(--ease-apple);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .orbit::before {
+      content: "";
+      position: absolute;
+      top: 8%;
+      right: 8%;
+      bottom: 8%;
+      left: 8%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(112, 164, 128, 0.22) 0%, rgba(230, 198, 134, 0.08) 48%, transparent 74%);
+      pointer-events: none;
+    }
+
+    .orbit svg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      color: #e6c688;
+    }
+
+    .rolling .orbit svg {
+      animation: spin 1.05s linear infinite;
+      will-change: transform;
+    }
+
+    .orbit.is-landed::before {
+      background: radial-gradient(circle, rgba(244, 214, 146, 0.34) 0%, rgba(112, 164, 128, 0.2) 50%, transparent 76%);
+    }
+
+    .orbit strong {
+      position: relative;
+      font-weight: 500;
+      white-space: nowrap;
+      font-size: min(5.2vh, 10vw, 42px);
+      letter-spacing: 0.1em;
+      text-indent: 0.1em;
+      color: var(--ivory-title);
+      text-shadow: 0 0 24px rgba(255, 212, 118, 0.48);
+    }
+
+    .orbit.is-short strong {
+      font-size: min(7.4vh, 14vw, 54px);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Aligned exactly 48px high to match .btn-primary */
+    #recall {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 4px 14px 4px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 188, 134, 0.48);
+      background: rgba(9, 29, 34, 0.90);
+      color: var(--ivory-text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      letter-spacing: 0.05em;
+    }
+
+    #recall img {
+      width: 27px;
+      height: 36px;
+      object-fit: cover;
+      border: 1px solid rgba(235, 201, 139, 0.72);
+      border-radius: 5px;
+      display: block;
+    }
+
+    #recall span {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    #recall small {
+      color: var(--ivory-muted);
+      font-size: 10.5px;
+    }
+
+    /* ==================== FLOW SCREENS (5 QUESTIONS / COMPOSE / RESULT) ==================== */
+    main.flow {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 72px 0 34px;
+      padding-top: max(72px, calc(env(safe-area-inset-top) + 60px));
+      padding-bottom: max(34px, env(safe-area-inset-bottom));
+    }
+
+    .flow .intro, .flow #stage, .flow .actions, .flow .step, .flow nav {
+      display: none;
+    }
+
+    .flow-panel {
+      width: min(91%, 520px);
+      z-index: 5;
+      transition: opacity 200ms ease, transform 220ms var(--ease-apple);
+    }
+
+    .flow-panel.is-switching {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+
+    /* Compact drawn pair header shown during 3 Questions & Compose */
+    .mini-pair {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 0 auto 18px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(214, 188, 134, 0.28);
+      background: rgba(8, 26, 30, 0.72);
+      transition: transform 220ms var(--ease-apple), border-color 220ms ease;
+    }
+
+    .mini-pair.is-pulse {
+      transform: scale(1.028);
+      border-color: rgba(244, 218, 156, 0.72);
+    }
+
+    .mini-art-btn {
+      position: relative;
+      width: 66px;
+      height: 88px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(226, 196, 136, 0.68);
+      cursor: zoom-in;
+      flex-shrink: 0;
+      background: #0c171b;
+    }
+
+    .mini-art-btn img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mini-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .mini-meta__tag {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      color: var(--ivory-muted);
+    }
+
+    .mini-meta__word {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--ivory-title);
+      line-height: 1.25;
+    }
+
+    .mini-meta__hint {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: rgba(182, 200, 191, 0.72);
+    }
+
+    /* Progress dots */
+    .q-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .q-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(182, 200, 191, 0.28);
+      transition: transform 220ms var(--ease-apple), background-color 220ms ease;
+    }
+
+    .q-dot.is-current {
+      background: var(--gold-bright);
+      transform: scale(1.36);
+    }
+
+    .q-dot.is-done {
+      background: var(--jade-light);
+    }
+
+    .kicker, h2 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-indent: 0.2em;
+      color: var(--gold-warm);
+      margin: 0;
+    }
+
+    .kicker::before, .kicker::after, h2::before, h2::after {
+      content: "";
+      height: 1px;
+      width: 36px;
+      background: linear-gradient(90deg, transparent, rgba(216, 184, 122, 0.68));
+    }
+
+    .kicker::after, h2::after {
+      transform: scaleX(-1);
+    }
+
+    #prompt {
+      font-size: clamp(19px, 4.5vw, 24px);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      line-height: 1.56;
+      text-wrap: balance;
+      margin: 12px auto 18px;
+      color: var(--ivory-title);
+      outline: none;
+    }
+
+    #choices {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
+
+    #choices.is-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    #choices button {
+      border: 1px solid rgba(206, 182, 132, 0.34);
+      background: var(--surface-ink);
+      border-radius: 13px;
+      padding: 12px 14px;
+      min-height: 48px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      color: var(--ivory-text);
+      letter-spacing: 0.03em;
+      line-height: 1.45;
+      text-align: center;
+      transition: transform 150ms var(--ease-apple), border-color 160ms ease, background-color 160ms ease, opacity 160ms ease;
+    }
+
+    #choices.is-grid button:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    #choices button:hover:not(:disabled) {
+      border-color: rgba(238, 212, 158, 0.68);
+      background: rgba(20, 52, 54, 0.92);
+    }
+
+    #choices button[aria-pressed="true"],
+    #choices button.is-selected {
+      color: #fff6de;
+      background: linear-gradient(180deg, rgba(78, 120, 92, 0.76), rgba(40, 74, 62, 0.92));
+      border-color: rgba(242, 216, 160, 0.90);
+      box-shadow: inset 0 0 0 2px rgba(14, 38, 36, 0.42);
+    }
+
+    #choices button.is-dimmed {
+      opacity: 0.38;
+    }
+
+    /* Calm friend-like echo response bar */
+    .echo-bar {
+      margin: 14px auto 0;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(154, 198, 158, 0.42);
+      background: rgba(20, 52, 46, 0.92);
+      color: #f3ecd9;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: translate3d(0, 6px, 0);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 200ms var(--ease-apple);
+    }
+
+    .echo-bar.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+
+    .q-bottom {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .q-bottom-note {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: rgba(182, 200, 191, 0.72);
+    }
+
+    /* ==================== STAGE 5: COMPOSE (SENTENCE / SINGLE WORD + PROMPT CHIPS) ==================== */
+    .compose-box {
+      text-align: left;
+      background: var(--surface-card);
+      border: 1px solid rgba(214, 188, 134, 0.34);
+      border-radius: 16px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .compose-label {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--ivory-title);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .starter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .starter-chip {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 188, 134, 0.36);
+      background: rgba(16, 44, 44, 0.78);
+      color: #d6e8d9;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .starter-chip:hover {
+      border-color: rgba(242, 218, 166, 0.72);
+      color: var(--ivory-title);
+    }
+
+    .skip-compose-wrap {
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .skip-compose-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: rgba(206, 222, 212, 0.84);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .compose-input,
+    .compose-textarea {
+      width: 100%;
+      border: 1px solid rgba(214, 188, 134, 0.38);
+      border-radius: 12px;
+      background: rgba(5, 16, 20, 0.86);
+      color: #fbf3de;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.6;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 160ms ease;
+    }
+
+    .compose-textarea {
+      min-height: 92px;
+      resize: none;
+    }
+
+    .compose-input:focus,
+    .compose-textarea:focus {
+      border-color: rgba(244, 216, 156, 0.86);
+    }
+
+    .compose-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ivory-muted);
+    }
+
+    .compose-toggle {
+      min-height: 44px;
+      padding: 0 8px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--gold-warm);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .compose-hint {
+      min-height: 18px;
+      margin: 6px 0 0;
+      text-align: center;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: #f3c6a0;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .compose-hint.is-shown {
+      opacity: 1;
+    }
+
+    .compose-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* ==================== STAGE 6: RESULT PAGE & 1080x1920 POSTER ==================== */
+    #result {
+      user-select: text;
+      -webkit-user-select: text;
+      padding-bottom: 14px;
+      animation: fadeUp 300ms var(--ease-apple);
+    }
+
+    .poster-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 326px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(226, 196, 136, 0.56);
+      background: #081519;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.62);
+    }
+
+    .poster-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .result-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 16px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .result-actions .btn-primary {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-actions .btn-secondary {
+      min-width: 112px;
+    }
+
+    .result-card {
+      background: var(--surface-card);
+      border: 1px solid rgba(214, 188, 134, 0.34);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin: 0 auto 12px;
+      text-align: left;
+      box-shadow: inset 0 1px 0 rgba(255, 244, 212, 0.06), 0 8px 20px rgba(0, 0, 0, 0.30);
+    }
+
+    .result-card--reflection {
+      border-color: rgba(154, 198, 158, 0.40);
+      background: linear-gradient(180deg, rgba(18, 48, 46, 0.90), rgba(9, 30, 34, 0.94));
+    }
+
+    /* Rare card settled antique dark-gold rim + GPU-only bright-to-antique-gold bloom */
+    .poster-wrap.is-rare {
+      border-color: rgba(176, 138, 66, 0.86);
+      box-shadow:
+        0 0 0 1px rgba(132, 98, 38, 0.42),
+        0 16px 36px rgba(0, 0, 0, 0.68);
+    }
+
+    .poster-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 15px;
+      border: 2px solid #fff4c6;
+      box-shadow: inset 0 0 28px rgba(255, 232, 160, 0.65), 0 0 36px rgba(250, 218, 128, 0.72);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .poster-wrap.is-rare-entering {
+      animation: posterPop 440ms var(--ease-apple);
+    }
+
+    .poster-wrap.is-rare-entering::after {
+      animation: rareRimBloom 3400ms var(--ease-apple) forwards;
+    }
+
+    @keyframes rareRimBloom {
+      0% { opacity: 1; transform: scale(1.012); }
+      42% { opacity: 0.84; transform: scale(1); }
+      74% { opacity: 0.34; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+
+    /* Rare vertical brush-calligraphy「大 / 吉」stroke-by-stroke write-on & ink disperse */
+    .rare-ink-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 44px;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .rare-ink-wash {
+      position: absolute;
+      width: 248px;
+      height: 312px;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse,
+        rgba(8, 22, 22, 0.72) 0%,
+        rgba(32, 48, 42, 0.42) 44%,
+        rgba(232, 198, 124, 0.14) 68%,
+        transparent 78%
+      );
+      opacity: 0;
+      transform: scale(0.76);
+    }
+
+    .rare-ink-ring {
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      border: 1.4px solid rgba(246, 218, 150, 0.52);
+      opacity: 0;
+      transform: scale(0.60);
+    }
+
+    .rare-ink-ring--2 {
+      width: 244px;
+      height: 244px;
+      border-color: rgba(196, 156, 74, 0.36);
+    }
+
+    .rare-ink-scroll {
+      position: relative;
+      z-index: 2;
+      width: 174px;
+      height: 310px;
+      opacity: 0;
+      transform: translate3d(0, 4px, 0) scale(0.98);
+    }
+
+    .rare-daji-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .daji-text {
+      font-family: "STKaiti", "Kaiti SC", "DFKai-SB", "BiauKai", "FangSong", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
+      font-size: 134px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .daji-stroke {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 34;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+
+    .rare-ink-overlay.is-playing .daji-s1 { animation: brushWrite 210ms cubic-bezier(0.32, 0.08, 0.24, 1) 40ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s2 { animation: brushWrite 260ms cubic-bezier(0.28, 0.06, 0.22, 1) 200ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s3 { animation: brushWrite 250ms cubic-bezier(0.30, 0.08, 0.20, 1) 400ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s4 { animation: brushWrite 190ms cubic-bezier(0.32, 0.08, 0.24, 1) 660ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s5 { animation: brushWrite 180ms cubic-bezier(0.32, 0.08, 0.24, 1) 820ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s6 { animation: brushWrite 170ms cubic-bezier(0.32, 0.08, 0.24, 1) 960ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s7 { animation: brushWrite 170ms cubic-bezier(0.32, 0.08, 0.24, 1) 1100ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s8 { animation: brushWrite 260ms cubic-bezier(0.28, 0.08, 0.20, 1) 1240ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s9 { animation: brushWrite 180ms cubic-bezier(0.32, 0.08, 0.24, 1) 1460ms forwards; }
+
+    @keyframes brushWrite {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .rare-ink-seal {
+      position: absolute;
+      right: -12px;
+      bottom: 22px;
+      padding: 4px 5px;
+      border-radius: 3px;
+      border: 1.5px solid rgba(206, 72, 52, 0.90);
+      background: rgba(154, 42, 30, 0.72);
+      font-family: "STKaiti", "Kaiti SC", var(--font-serif);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      writing-mode: vertical-rl;
+      letter-spacing: 0.14em;
+      color: #fde4cc;
+      opacity: 0;
+      transform: scale(1.52) rotate(-6deg);
+    }
+
+    .rare-ink-overlay.is-playing .rare-ink-seal {
+      animation: sealStamp 340ms cubic-bezier(0.22, 0.85, 0.28, 1) 1640ms forwards;
+    }
+
+    @keyframes sealStamp {
+      0% { opacity: 0; transform: scale(1.58) rotate(-8deg); }
+      55% { opacity: 0.96; transform: scale(0.95) rotate(-2deg); }
+      100% { opacity: 0.92; transform: scale(1) rotate(-3deg); }
+    }
+
+    .rare-ink-overlay.is-playing .rare-ink-wash {
+      animation: inkWashFlow 3400ms var(--ease-apple) forwards;
+    }
+
+    .rare-ink-overlay.is-playing .rare-ink-ring--1 {
+      animation: inkRingOut 2400ms var(--ease-apple) 1520ms forwards;
+    }
+
+    .rare-ink-overlay.is-playing .rare-ink-ring--2 {
+      animation: inkRingOut 2600ms var(--ease-apple) 1700ms forwards;
+    }
+
+    .rare-ink-overlay.is-playing .rare-ink-scroll {
+      animation: inkScrollFloat 3400ms var(--ease-apple) forwards;
+    }
+
+    @keyframes inkWashFlow {
+      0% { opacity: 0; transform: scale(0.68); }
+      18% { opacity: 0.94; transform: scale(0.98); }
+      68% { opacity: 0.82; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.48); }
+    }
+
+    @keyframes inkRingOut {
+      0% { opacity: 0; transform: scale(0.58); }
+      25% { opacity: 0.66; transform: scale(0.88); }
+      100% { opacity: 0; transform: scale(1.72); }
+    }
+
+    @keyframes inkScrollFloat {
+      0% { opacity: 0.98; transform: translate3d(0, 6px, 0) scale(0.98); }
+      12% { opacity: 1; transform: translate3d(0, 2px, 0) scale(1); }
+      68% { opacity: 0.94; transform: translate3d(0, -2px, 0) scale(1.015); }
+      100% { opacity: 0; transform: translate3d(0, -18px, 0) scale(1.18); }
+    }
+
+    .not-match-bubble {
+      margin: -4px auto 12px;
+      padding: 10px 16px;
+      max-width: 340px;
+      border-radius: 14px;
+      border: 1px dashed rgba(226, 200, 146, 0.42);
+      background: rgba(14, 38, 38, 0.80);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #f6e7c2;
+      text-align: center;
+      animation: fadeUp 260ms var(--ease-apple);
+    }
+
+    .flip-scene.is-swapping {
+      opacity: 0;
+      transform: translate3d(-18px, 0, 0) scale(0.96);
+      transition: opacity 200ms ease, transform 200ms var(--ease-apple);
+    }
+
+    .poster-spark {
+      animation: posterPop 460ms var(--ease-apple);
+    }
+
+    @keyframes posterPop {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      65% { transform: scale(1.016); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .secondary-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto 14px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .egg-reroll-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(226, 198, 144, 0.56);
+      background: rgba(18, 48, 46, 0.84);
+      color: #fae6bc;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      transition: background-color 160ms ease, opacity 160ms ease;
+    }
+
+    .egg-reroll-btn:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+
+    .rare-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, rgba(228, 184, 92, 0.28), rgba(168, 126, 48, 0.22));
+      border: 1px solid rgba(246, 214, 134, 0.72);
+      color: #ffe8ad;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+    }
+
+    .custom-btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .custom-btn-row .btn-primary {
+      min-width: 148px;
+      height: 44px;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+    }
+
+    .custom-btn-row .btn-secondary {
+      min-width: 104px;
+      height: 44px;
+      font-size: 13px;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 340px;
+      margin: 2px auto 10px;
+    }
+
+    .drawer-tab {
+      flex: 1;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(214, 188, 134, 0.24);
+      background: rgba(9, 28, 32, 0.54);
+      color: rgba(214, 224, 214, 0.84);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .drawer-tab.is-active {
+      background: rgba(22, 56, 52, 0.88);
+      border-color: rgba(232, 206, 152, 0.62);
+      color: var(--ivory-title);
+    }
+
+    .drawer-panel {
+      width: 100%;
+      margin: 0 auto 12px;
+    }
+
+    .drawer-quote-sep {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(214, 188, 134, 0.16);
+    }
+
+    .pool-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 4px 14px;
+      margin-top: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(218, 192, 138, 0.42);
+      background: rgba(12, 36, 38, 0.76);
+      color: #f4dfac;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .pool-toggle-pill:hover {
+      border-color: rgba(244, 218, 156, 0.78);
+    }
+
+    .word-rec-panel {
+      position: absolute;
+      left: 50%;
+      top: 61%;
+      transform: translateX(-50%);
+      width: min(92vw, 430px);
+      text-align: center;
+      z-index: 11;
+    }
+
+    .word-rec-label {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: rgba(218, 228, 218, 0.86);
+      letter-spacing: 0.04em;
+      margin-bottom: 7px;
+    }
+
+    .word-rec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .word-rec-chip {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(226, 198, 144, 0.56);
+      background: rgba(14, 42, 42, 0.88);
+      color: #fff0ce;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .word-rec-chip.is-picked {
+      background: linear-gradient(125deg, #3c624b, #1d3c2d);
+      border-color: #f6dc9c;
+      color: #fff6de;
+      box-shadow: 0 0 14px rgba(242, 210, 134, 0.28);
+    }
+
+    .word-rec-hint {
+      margin-top: 6px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: rgba(196, 214, 204, 0.78);
+    }
+
+    .word-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 162px;
+      overflow-y: auto;
+      padding: 2px 0;
+      margin-bottom: 8px;
+    }
+
+    .word-mini-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 188, 134, 0.28);
+      background: rgba(10, 30, 34, 0.8);
+      color: #e6dfd0;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+    }
+
+    .word-mini-btn.is-active {
+      background: rgba(60, 98, 75, 0.88);
+      border-color: rgba(244, 218, 156, 0.8);
+      color: #fff3d2;
+    }
+
+    .picker-sec-title {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--gold-warm);
+      margin: 2px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .picker-toggle-link {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--jade-pale);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      min-height: 32px;
+      padding: 0 4px;
+    }
+
+    @media (max-height: 760px) {
+      main.has-rec-words #stage { top: 30%; bottom: 42%; }
+      main.has-rec-words .orbit { width: min(20vh, 156px); height: min(20vh, 156px); }
+      .word-rec-panel { top: 58.5%; }
+      .word-rec-chip { min-height: 38px; font-size: 14.5px; padding: 0 12px; }
+    }
+
+    .reading-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(214, 188, 134, 0.16);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: var(--gold-warm);
+    }
+
+    .reading-head span:last-child {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--ivory-muted);
+    }
+
+    .result-card p {
+      font-family: var(--font-sans);
+      line-height: 1.82;
+      color: #f0ead8;
+      letter-spacing: 0.025em;
+      font-size: 14.5px;
+      margin: 0;
+    }
+
+    .result-card p + p {
+      margin-top: 9px;
+      color: #dce6de;
+    }
+
+    .result-card p.is-closing {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: #fff2d4;
+    }
+
+    /* Optional collapsible cards (Quote Resonance & Deep Optional Layer) */
+    .accordion-card {
+      background: rgba(9, 28, 32, 0.84);
+      border: 1px solid rgba(214, 188, 134, 0.28);
+      border-radius: 14px;
+      margin: 0 auto 12px;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+    }
+
+    .accordion-trigger .chev {
+      font-size: 12px;
+      color: var(--ivory-muted);
+      transition: transform 200ms var(--ease-apple);
+    }
+
+    .accordion-card.is-open .accordion-trigger .chev {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid rgba(214, 188, 134, 0.14);
+    }
+
+    .accordion-card.is-open .accordion-body {
+      display: block;
+    }
+
+    .resonance-quote {
+      margin: 12px 0 4px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ivory-title);
+      text-align: center;
+    }
+
+    .resonance-source {
+      display: block;
+      text-align: center;
+      font-style: normal;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ivory-muted);
+    }
+
+    .deep-field {
+      margin-top: 12px;
+    }
+
+    .deep-field label {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ivory-text);
+      margin-bottom: 6px;
+    }
+
+    .deep-update-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .summary-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(214, 188, 134, 0.12);
+      border: 1px solid rgba(214, 188, 134, 0.28);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: #f3e4be;
+      letter-spacing: 0.02em;
+    }
+
+    .revisit-note {
+      margin: 8px 0 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: rgba(196, 214, 204, 0.72);
+      letter-spacing: 0.05em;
+    }
+
+    /* ==================== OPENING 3D SPHERICAL CARD-CLOUD INTRO (60FPS CANVAS 2D) ==================== */
+    #introOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      background: radial-gradient(ellipse at 50% 49%, #1f4c4d 0%, #0d252b 46%, #050f14 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(48px, calc(env(safe-area-inset-top, 0px) + 34px)) 24px max(46px, calc(env(safe-area-inset-bottom, 0px) + 32px));
+      cursor: pointer;
+      touch-action: manipulation;
+      opacity: 1;
+      transition: opacity 280ms cubic-bezier(0.22, 0.82, 0.28, 1);
+    }
+
+    #introOverlay.is-fading {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #introCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .intro-head,
+    .intro-foot {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 260ms ease, transform 340ms cubic-bezier(0.22, 0.82, 0.28, 1);
+    }
+
+    #introOverlay.is-gathering .intro-head {
+      opacity: 0;
+      transform: translate3d(0, -14px, 0) scale(0.96);
+    }
+
+    #introOverlay.is-gathering .intro-foot {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.96);
+    }
+
+    .intro-crest {
+      width: 118px;
+      height: 18px;
+      margin: 0 auto 8px;
+      opacity: 0.92;
+    }
+
+    .intro-title {
+      margin: 0;
+      font-family: "STKaiti", "Kaiti SC", "FangSong", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+      font-size: clamp(38px, 10vw, 56px);
+      font-weight: 600;
+      letter-spacing: 0.30em;
+      text-indent: 0.30em;
+      color: #fff3d2;
+      text-shadow: 0 2px 24px rgba(242, 202, 120, 0.40);
+    }
+
+    .intro-sub {
+      margin-top: 8px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      color: rgba(232, 212, 168, 0.86);
+    }
+
+    .intro-tap-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 204, 146, 0.36);
+      background: rgba(8, 22, 26, 0.52);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      color: rgba(248, 232, 192, 0.94);
+      animation: introBreath 2.15s ease-in-out infinite;
+    }
+
+    @keyframes introBreath {
+      0%, 100% { opacity: 0.46; transform: translate3d(0, 0, 0); }
+      50% { opacity: 1; transform: translate3d(0, -2px, 0); }
+    }
+
+    main.is-intro-active header,
+    main.is-intro-active .intro,
+    main.is-intro-active nav,
+    main.is-intro-active .actions,
+    main.is-intro-active .step {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    main.is-intro-active #stage {
+      pointer-events: none;
+    }
+
+    main header,
+    main .intro,
+    main #stage,
+    main nav,
+    main .actions,
+    main .step {
+      transition: opacity 320ms ease;
+    }
+
+    .compliance-note {
+      margin: 12px 0 4px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      color: rgba(182, 200, 191, 0.50);
+    }
+
+    .chain-btn {
+      width: 100%;
+      max-width: 340px;
+      min-height: 44px;
+      margin: 0 auto 14px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px dashed rgba(226, 198, 144, 0.56);
+      background: rgba(14, 42, 42, 0.76);
+      color: #f4e2b8;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.45;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .chain-btn:hover {
+      background: rgba(24, 62, 56, 0.88);
+      border-color: rgba(244, 218, 156, 0.86);
+    }
+
+    /* ==================== UNIVERSAL MODALS & TOAST ==================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 200;
+      background: rgba(3, 12, 16, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 200ms ease, visibility 0s linear 200ms;
+    }
+
+    .modal-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 200ms ease, visibility 0s linear 0s;
+    }
+
+    .modal-box {
+      color: var(--gold-bright);
+      background: rgba(10, 32, 36, 0.98);
+      border: 1px solid rgba(214, 186, 130, 0.54);
+      border-radius: 16px;
+      width: min(92vw, 390px);
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.74);
+      transform: translate3d(0, 10px, 0) scale(0.97);
+      transition: transform 220ms var(--ease-apple);
+    }
+
+    .modal-overlay.is-open .modal-box {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .modal-box h2 {
+      margin-bottom: 14px;
+    }
+
+    .modal-box p {
+      text-align: left;
+      font-family: var(--font-sans);
+      line-height: 1.82;
+      color: #d9e4dd;
+      font-size: 14px;
+      margin: 9px 0;
+    }
+
+    .modal-box .btn-primary {
+      margin: 16px auto 0;
+      min-width: 156px;
+      height: 46px;
+      font-size: 15.5px;
+    }
+
+    .modal-box--zoom {
+      width: auto;
+      max-width: 94vw;
+      max-height: 92vh;
+      padding: 10px;
+      cursor: zoom-out;
+    }
+
+    .modal-box--zoom img {
+      display: block;
+      max-width: 88vw;
+      max-height: 78vh;
+      border-radius: 10px;
+      margin: auto;
+    }
+
+    .modal-box--zoom button {
+      margin-top: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      letter-spacing: 0.1em;
+      color: var(--ivory-muted);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translate3d(-50%, 14px, 0);
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 206, 152, 0.56);
+      background: rgba(12, 36, 36, 0.96);
+      color: #fbf3de;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      letter-spacing: 0.04em;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 220ms var(--ease-apple);
+      white-space: nowrap;
+    }
+
+    .toast.is-shown {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    body.low-tier .card,
+    body.low-tier .card.active,
+    body.low-tier .flip-face,
+    body.low-tier .btn-primary,
+    body.low-tier .result-card {
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    body.low-tier .card.active {
+      box-shadow: 0 0 0 1.5px rgba(244, 214, 152, 0.9), 0 8px 18px rgba(0, 0, 0, 0.52);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      main {
+        --w: min(41vw, 21.8vh, 182px);
+      }
+      .intro {
+        top: 10.6%;
+      }
+      .moon {
+        width: 148px;
+        height: 26px;
+      }
+      .intro h1 {
+        font-size: min(9.8vw, 5.2vh);
+      }
+      .sub {
+        font-size: min(13.5px, 3.6vw);
+        letter-spacing: 0.06em;
+      }
+      nav {
+        top: 74.6%;
+      }
+      .actions {
+        top: 82.6%;
+        gap: 10px;
+      }
+      .btn-primary {
+        min-width: 162px;
+        font-size: 15.5px;
+        padding: 0 20px;
+      }
+      .btn-secondary {
+        min-width: 104px;
+        font-size: 14.5px;
+        padding: 0 15px;
+      }
+      .step {
+        bottom: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        font-size: 11.5px;
+        letter-spacing: 0.1em;
+        gap: 6px;
+      }
+      .step em {
+        width: 14px;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .intro {
+        top: 64px;
+      }
+      .actions {
+        top: 83.2%;
+      }
+      main.flow {
+        padding-top: 64px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .btn-primary { min-width: 144px; font-size: 14.5px; padding: 0 16px; }
+      .btn-secondary { min-width: 92px; font-size: 13.5px; padding: 0 12px; }
+      .result-actions, .secondary-actions, .drawer-tabs { max-width: 312px; gap: 7px; }
+      .drawer-tab { font-size: 12px; padding: 0 8px; }
+      #choices button { font-size: 13.5px; padding: 10px 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- First-open only: 60fps Chinese-aesthetic 3D spherical swirling cards intro -->
+    <div id="introOverlay" hidden role="button" tabindex="0" aria-label="轻触屏幕展开心象卡">
+      <canvas id="introCanvas" aria-hidden="true"></canvas>
+      <div class="intro-head">
+        <svg class="intro-crest" viewBox="0 0 118 18" fill="#ebd098" aria-hidden="true">
+          <path d="M0 9h44M74 9h44" stroke="#d8b778" stroke-width="0.9" opacity="0.72" />
+          <path d="M59 1l2.4 5.6L67 9l-5.6 2.4L59 17l-2.4-5.6L51 9l5.6-2.4Z" />
+        </svg>
+        <h2 class="intro-title">心象卡</h2>
+        <div class="intro-sub">玉瑶司 · 八十八象</div>
+      </div>
+      <div class="intro-foot">
+        <div class="intro-tap-pill">轻触屏幕 · 收拢成阵</div>
+      </div>
+    </div>
+
+    <canvas id="land" aria-hidden="true"></canvas>
+    <div class="bg-mist" aria-hidden="true"></div>
+
+    <header>
+      <div class="brand">
+        <img class="brand-logo" id="brandLogo" src="" alt="" />
+        <span>玉瑶司</span>
+      </div>
+      <div class="tools">
+        <button id="sound" class="round" type="button" aria-label="开启音效" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-5v16l-5-5H3Z" />
+            <path id="waves" d="m16 10 5 5m0-5-5 5" />
+          </svg>
+        </button>
+        <button id="help" class="round" type="button" aria-label="玩法说明">
+          <svg viewBox="0 0 24 24">
+            <path d="M8 8a4 4 0 1 1 6 3.5Q12 12.5 12 15M12 19v.2" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== STAGE 0-3: 牌阵抽图 & 推荐字卡罗盘 ==================== -->
+    <div class="intro" aria-live="polite">
+      <svg class="moon" viewBox="0 0 196 38" fill="#ebc98b" aria-hidden="true">
+        <defs>
+          <radialGradient id="sun" cx=".35" cy=".3" r=".8">
+            <stop stop-color="#fff4cc" />
+            <stop offset="1" stop-color="#d4a454" />
+          </radialGradient>
+          <g id="phase">
+            <path d="M0 19h37m22 0h16" stroke="#d6b371" stroke-width=".7" />
+            <path d="M21 15l2 3 4 1-4 1-2 3-1-3-4-1 4-1ZM53 10a9 9 0 1 0 0 18 11 11 0 0 1 0-18" />
+          </g>
+        </defs>
+        <use href="#phase" />
+        <use href="#phase" transform="translate(196) scale(-1 1)" />
+        <circle cx="98" cy="19" r="17" fill="none" stroke="#ebc98b" stroke-width=".6" />
+        <circle cx="98" cy="19" r="13" fill="url(#sun)" />
+      </svg>
+      <h1 id="title">心象卡</h1>
+      <div id="sub" class="sub">想着最近那件事，左右滑着挑一张</div>
+      <button type="button" class="pool-toggle-pill" id="deckPoolToggle" hidden></button>
+    </div>
+
+    <section id="stage" aria-label="可先洗牌，左右拖动或用方向键选牌，点击任意一张牌翻开">
+      <div class="fan-aura-flow" id="fanAuraFlow" aria-hidden="true"></div>
+      <div id="fan"></div>
+      <div id="solo"></div>
+    </section>
+
+    <div class="word-rec-panel" id="wordRecPanel" hidden>
+      <div class="word-rec-label" id="wordRecLabel"></div>
+      <div class="word-rec-chips" id="wordRecChips"></div>
+      <div class="word-rec-hint" id="wordRecHint"></div>
+    </div>
+
+    <nav id="nav" hidden aria-hidden="true"></nav>
+
+    <div class="actions">
+      <button class="btn-secondary" type="button" id="shuffle">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3q2 0 4-4m4-5q2-3 4-3h3m-3-3 3 3-3 3" />
+        </svg>
+        <span>洗牌</span>
+      </button>
+      <button class="btn-secondary" type="button" id="swapCard" hidden>换一张</button>
+      <button id="recall" type="button" hidden></button>
+      <button id="go" type="button" class="btn-primary">确认抽卡</button>
+    </div>
+
+    <div class="step" aria-label="步骤进度">
+      <b class="on">壹 · 图卡</b><em></em><b>贰 · 两问</b><em></em><b>叁 · 字卡</b><em></em><b>肆 · 心象</b>
+    </div>
+
+    <!-- ==================== STAGE 4: 抽图后轻点 2 问（Q2 行动方向 / Q3 推荐字卡） ==================== -->
+    <section hidden class="flow-panel" id="questions" aria-label="两个小问题">
+      <div class="q-dots" id="qDots" aria-hidden="true">
+        <span class="q-dot" data-q="0"></span>
+        <span class="q-dot" data-q="1"></span>
+      </div>
+      <div class="kicker" id="qKicker">1 / 2</div>
+      <h1 tabindex="-1" id="prompt"></h1>
+      <div id="choices" role="group" aria-labelledby="prompt"></div>
+      <div class="echo-bar" id="echoBar" role="status" aria-live="polite"></div>
+      <p class="q-bottom-note" id="qHint" style="margin:10px auto 0;max-width:94%;line-height:1.6;color:rgba(214,228,218,0.88);"></p>
+
+      <div class="q-bottom">
+        <button class="btn-ghost" type="button" id="qPrev">上一题</button>
+        <span class="q-bottom-note" id="qSubNote">懒得选就跳过</span>
+        <button class="btn-ghost" type="button" id="qSkip">跳过</button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 6: 结果页 + 高清晰 1080x1920 海报 ==================== -->
+    <section hidden class="flow-panel" id="result" aria-label="心象结果与海报">
+      <div class="poster-wrap" id="posterWrap">
+        <img id="posterImg" src="" alt="心象卡分享海报" />
+        <div class="rare-ink-overlay" id="rareInkOverlay" hidden aria-hidden="true">
+          <span class="rare-ink-wash"></span>
+          <span class="rare-ink-ring rare-ink-ring--1"></span>
+          <span class="rare-ink-ring rare-ink-ring--2"></span>
+          <div class="rare-ink-scroll" aria-label="大吉">
+            <svg class="rare-daji-svg" viewBox="0 0 180 326" aria-hidden="true">
+              <defs>
+                <mask id="dajiBrushMask" maskUnits="userSpaceOnUse" x="0" y="0" width="180" height="326">
+                  <rect x="0" y="0" width="180" height="326" fill="#000" />
+                  <!-- 大：横 → 撇 → 捺 -->
+                  <path class="daji-stroke daji-s1" pathLength="100" d="M 18 62 Q 90 54 162 50" />
+                  <path class="daji-stroke daji-s2" pathLength="100" d="M 92 8 Q 90 66 72 102 Q 50 132 16 154" />
+                  <path class="daji-stroke daji-s3" pathLength="100" d="M 80 56 Q 110 108 166 154" />
+                  <!-- 吉：士(横→竖→横) → 口(左竖→横折→底横) -->
+                  <path class="daji-stroke daji-s4" pathLength="100" d="M 16 206 Q 90 198 164 194" />
+                  <path class="daji-stroke daji-s5" pathLength="100" d="M 90 162 Q 90 202 90 238" />
+                  <path class="daji-stroke daji-s6" pathLength="100" d="M 36 234 Q 90 229 144 227" />
+                  <path class="daji-stroke daji-s7" pathLength="100" d="M 46 250 Q 50 284 54 318" />
+                  <path class="daji-stroke daji-s8" pathLength="100" d="M 44 254 Q 90 249 136 247 Q 133 282 128 318" />
+                  <path class="daji-stroke daji-s9" pathLength="100" d="M 50 306 Q 90 304 136 303" />
+                </mask>
+              </defs>
+              <g mask="url(#dajiBrushMask)">
+                <!-- Soft wet-ink bleed outline (宣纸洇墨) -->
+                <text class="daji-text" x="90" y="128" fill="none" stroke="rgba(6,18,18,0.40)" stroke-width="8" stroke-linejoin="round">大</text>
+                <text class="daji-text" x="90" y="290" fill="none" stroke="rgba(6,18,18,0.40)" stroke-width="8" stroke-linejoin="round">吉</text>
+                <!-- Embossed relief deep shadow -->
+                <text class="daji-text" x="92.5" y="131.5" fill="rgba(6,16,16,0.72)">大</text>
+                <text class="daji-text" x="92.5" y="293.5" fill="rgba(6,16,16,0.72)">吉</text>
+                <!-- Luminous pearl-gold brush-ink face -->
+                <text class="daji-text" x="90" y="128" fill="#faf0d4">大</text>
+                <text class="daji-text" x="90" y="290" fill="#faf0d4">吉</text>
+                <!-- Subtle glistening top-left chisel highlight -->
+                <text class="daji-text" x="88.5" y="126.5" fill="rgba(255,252,240,0.42)">大</text>
+                <text class="daji-text" x="88.5" y="288.5" fill="rgba(255,252,240,0.42)">吉</text>
+              </g>
+            </svg>
+            <span class="rare-ink-seal">拾光</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn-primary" id="btnSave">保存海报</button>
+        <button type="button" class="btn-secondary" id="btnRedraw">再抽一张</button>
+      </div>
+
+      <div class="not-match-bubble" id="notMatchBubble" hidden role="status" aria-live="polite"></div>
+
+      <div class="secondary-actions" style="flex-wrap:wrap;">
+        <button type="button" class="egg-reroll-btn" id="btnSwapWord">换一张字卡</button>
+        <button type="button" class="egg-reroll-btn" id="btnNotMatch">不搭，先放着</button>
+        <button type="button" class="chain-btn" id="btnCopyChain" style="margin:0;flex:1 1 100%;min-width:0;">复制文案去发帖</button>
+      </div>
+
+      <div class="drawer-tabs" role="tablist" aria-label="更多操作">
+        <button type="button" class="drawer-tab" id="tabTextBtn" role="tab" aria-selected="false" aria-controls="panelText">文字版 · 可复制 ▾</button>
+        <button type="button" class="drawer-tab" id="tabEditBtn" role="tab" aria-selected="false" aria-controls="panelEdit">换字卡 / 改字 ▾</button>
+      </div>
+
+      <article hidden class="result-card result-card--reflection drawer-panel" id="panelText">
+        <div class="reading-head">
+          <span>文字版 · 长按复制</span>
+          <span id="readingPairTag"></span>
+        </div>
+        <div class="summary-strip" id="summaryStrip"></div>
+        <p class="resonance-quote" id="quoteText" style="text-align:left;margin:4px 0 4px;"></p>
+        <cite class="resonance-source" id="quoteSource" style="text-align:left;margin-bottom:10px;"></cite>
+        <div id="readingBody"></div>
+      </article>
+
+      <div hidden class="result-card drawer-panel" id="panelEdit">
+        <div class="picker-sec-title">
+          <span id="pickerLabel">推荐字卡 · 点一下直接换图</span>
+          <button type="button" class="picker-toggle-link" id="pickerPoolToggle">展开全 60 字卡</button>
+        </div>
+        <div class="word-picker-row" id="wordPickerRow"></div>
+
+        <div class="drawer-quote-sep">
+          <p style="font-family:var(--font-sans);font-size:12.5px;color:var(--ivory-muted);margin:0 0 8px;">想写一句自己的话？填在这里会印到海报下方，留空就用原卡的话。</p>
+          <textarea
+            id="customNoteInput"
+            class="compose-textarea"
+            maxlength="60"
+            placeholder="例如：今天先到这儿，早点吃饭。"
+          ></textarea>
+          <div class="compose-meta-row">
+            <span style="color:var(--ivory-muted);font-size:12px;">最多 60 字</span>
+            <span id="charCount">0 / 60</span>
+          </div>
+          <div class="custom-btn-row">
+            <button type="button" class="btn-secondary" id="btnRestoreNote">恢复原话</button>
+            <button type="button" class="btn-primary" id="btnApplyCustom">印到海报上</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="revisit-note">每日一卡 · 明天再来抽一张</p>
+      <p class="compliance-note">仅供娱乐参考</p>
+    </section>
+
+    <!-- Universal accessible modals -->
+    <div class="modal-overlay" id="zoomModal" role="dialog" aria-modal="true" aria-label="放大卡面">
+      <div class="modal-box modal-box--zoom">
+        <div id="zoomSlot"></div>
+        <button type="button" id="closeZoom">关闭大图</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true" aria-label="玩法说明">
+      <div class="modal-box">
+        <h2>怎么玩</h2>
+        <p>壹　左右滑牌或洗牌，凭第一眼挑一张图卡（点图能放大，不合眼缘随时换一张）。</p>
+        <p>贰　随手点两道小题（懒得选也能直接跳过），帮你缩小待会儿摇词的范围。</p>
+        <p>叁　转一下罗盘摇出一个字卡，和刚才那张图凑成这一签。</p>
+        <p>肆　存张海报发个帖，觉得不搭还能点「不搭，先放着」。偶尔会撞见「大吉 · 隐藏签」。全程只在本地跑，不传任何记录。</p>
+        <button class="btn-primary" type="button" id="closeGuide">知道了</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="./oh-data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==================== 0. ADAPTIVE DEVICE TIER ==================== */
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      const hwCores = navigator.hardwareConcurrency || 4;
+      const devMem = navigator.deviceMemory || 4;
+      const isLowTier = reduced || hwCores <= 4 || devMem <= 3;
+      if (isLowTier) document.body.classList.add("low-tier");
+
+      const DATA = window.YYS_XINXIANG_DATA || { logoDataUri: "", quotes: [], entries: [], words: [], wordCategories: {}, wordLines: {}, miniActions: {}, notMatchLines: [], cardPools: {}, questions: [] };
+      const quotes = DATA.quotes || [];
+      const entries = DATA.entries || [];
+      const words = DATA.words && DATA.words.length ? DATA.words : entries.map(function (e) { return e[0]; });
+      const wordCategories = DATA.wordCategories || {};
+      const wordLines = DATA.wordLines || {};
+      const miniActions = DATA.miniActions || {};
+      const notMatchLines = DATA.notMatchLines || [];
+      const cardPools = DATA.cardPools || { I: Array.from({ length: 88 }, function (_, i) { return i + 1; }) };
+      const Q_SPECS = DATA.questions || [];
+      const rareEggs = DATA.rareEggs || [];
+      const RARE_RATE = 0.12;
+      const FULL_COUNT = 88;
+      const FLOW_QS = Q_SPECS.filter(function (q) { return q.id === "q2" || q.id === "q3"; });
+      const TOTAL_Q = FLOW_QS.length || 2;
+      let currentMainLine = "";
+      let currentMiniAction = "";
+      let currentPosterBlobUrl = "";
+      let notMatchIdx = -1;
+      let cachedCardW = 0;
+      let momentumRafId = 0;
+      let introHotSwapBack = null;
+
+      const $ = function (id) { return document.getElementById(id); };
+      const main = document.querySelector("main");
+      const fan = $("fan");
+      const fanAura = $("fanAuraFlow");
+      const stage = $("stage");
+      const solo = $("solo");
+      const go = $("go");
+      const nav = $("nav");
+      const shuffleBtn = $("shuffle");
+      const swapBtn = $("swapCard");
+      const recall = $("recall");
+      const zoomModal = $("zoomModal");
+      const zoomSlot = $("zoomSlot");
+      const guideModal = $("guideModal");
+      const brandLogo = $("brandLogo");
+      const toastEl = $("toast");
+
+      function setChildren(parent, nodes) {
+        parent.innerHTML = "";
+        for (let i = 0; i < nodes.length; i++) {
+          if (nodes[i]) parent.appendChild(nodes[i]);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-shown");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("is-shown");
+        }, 2300);
+      }
+
+      function repeat(n, fn) {
+        let out = "";
+        for (let i = 0; i < n; i++) out += fn(i);
+        return out;
+      }
+
+      function star(x, y, r) {
+        return `<path fill="currentColor" stroke="none" transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.1 -.1 1 0 Q.1 .1 0 1 Q-.1 .1 -1 0Q-.1 -.1 0 -1"/>`;
+      }
+
+      function rings(x, y, r) {
+        return (
+          `<g transform="translate(${x} ${y}) scale(${r / 100})" stroke="currentColor" fill="none">` +
+          repeat(4, function (i) { return `<circle r="${[78, 82, 96, 100][i]}" stroke-width="${[0.8, 0.4, 0.45, 0.8][i]}"/>`; }) +
+          repeat(60, function (i) { return `<path transform="rotate(${i * 6})" stroke-width=".7" d="M0 -96v${i % 5 ? 3.5 : 7.5}"/>`; }) +
+          repeat(8, function (i) {
+            return (
+              `<g transform="rotate(${i * 45})">${star(0, -99, 5)}` +
+              repeat(3, function (k) { return `<path stroke-width="2" d="M-9 ${-89 + k * 3.8}${i >> k & 1 ? "h7m4 0h7" : "h18"}"/>`; }) +
+              "</g>"
+            );
+          }) +
+          "</g>"
+        );
+      }
+
+      /* ==================== 1. BAKE TRANSPARENT GOLD LOGO & CARD BACK ONCE ==================== */
+      let bakedCardBackSrc = "";
+      let bakedMarkDataUri = "";
+
+      function bakeBrandAndBack(onReady) {
+        const W = isLowTier ? 270 : 360;
+        const H = Math.round((W * 5) / 3);
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext("2d");
+
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.44, W * 0.05, W * 0.5, H * 0.5, H * 0.62);
+        bg.addColorStop(0, "#1b3032");
+        bg.addColorStop(0.75, "#0a1418");
+        bg.addColorStop(1, "#060d10");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const svgStr =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 300" fill="none" stroke="#e7c181" stroke-width=".72" color="#e7c181">' +
+          '<rect x="5" y="5" width="170" height="290" rx="6"/><rect x="9" y="9" width="162" height="282" rx="4" opacity=".65"/>' +
+          repeat(2, function (i) {
+            return (
+              `<g transform="rotate(${180 * i} 90 150)"><path d="M11 37h8V19h18v-8M169 37h-8V19h-18v-8M10 26h16V10m144 16h-16V10M32 35q30 0 58-17 28 17 58 17M90 22v44M58 47q32-12 64 0"/>` +
+              `${star(90, 68, 9)}${star(46, 53, 4)}${star(134, 53, 4)}<circle cx="90" cy="40" r="10" fill="#11191a"/><path d="M95 34a7 7 0 1 0 0 12q-8-6 0-12Z" fill="#e7c181"/>` +
+              repeat(4, function (k) {
+                return `<path opacity=".66" d="M13 ${96 + k * 4.5}q14 -11 23 -10t17 -10 22 -3M167 ${96 + k * 4.5}q-14 -11 -23 -10t-17 -10 -22 -3"/>`;
+              }) +
+              "</g>"
+            );
+          }) +
+          repeat(48, function (i) { return star(16 + ((i * 53) % 149), 22 + ((i * 37) % 253), i % 6 ? 0.9 : 2.5); }) +
+          rings(90, 150, 73) +
+          "</svg>";
+
+        const svgImg = new Image();
+        const logoImg = new Image();
+        let svgDone = false;
+        let logoDone = false;
+
+        // Clean proportional crop: flame mark strictly ends at y=0.65 (zero residual text!)
+        function makeGoldLogoCanvas(img, cropMarkOnly) {
+          const nw = img.naturalWidth;
+          const nh = img.naturalHeight;
+          const sx = Math.round(nw * (cropMarkOnly ? 0.14 : 0.08));
+          const sy = Math.round(nh * (cropMarkOnly ? 0.05 : 0.06));
+          const sw = Math.round(nw * (cropMarkOnly ? 0.72 : 0.84));
+          const sh = Math.round(nh * (cropMarkOnly ? 0.60 : 0.86));
+          const size = 200;
+          const lc = document.createElement("canvas");
+          lc.width = size;
+          lc.height = size;
+          const lctx = lc.getContext("2d");
+          const aspect = sw / sh;
+          let dw = size;
+          let dh = size;
+          if (aspect > 1) dh = size / aspect;
+          else dw = size * aspect;
+          const dx = (size - dw) / 2;
+          const dy = (size - dh) / 2;
+          lctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+          const id = lctx.getImageData(0, 0, size, size);
+          const d = id.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+            const ink = Math.max(0, Math.min(1, (0.86 - lum) / 0.68));
+            d[i] = 246;
+            d[i + 1] = 222;
+            d[i + 2] = 162;
+            d[i + 3] = Math.round(ink * d[i + 3]);
+          }
+          lctx.putImageData(id, 0, 0);
+          return lc;
+        }
+
+        function finishBake() {
+          if (!svgDone || !logoDone) return;
+          try {
+            if (svgImg.complete && svgImg.naturalWidth > 0) {
+              ctx.drawImage(svgImg, 0, 0, W, H);
+            }
+            if (logoImg.complete && logoImg.naturalWidth > 0) {
+              const markCanvas = makeGoldLogoCanvas(logoImg, true);
+              bakedMarkDataUri = markCanvas.toDataURL("image/png");
+              brandLogo.src = bakedMarkDataUri;
+
+              const fullCanvas = makeGoldLogoCanvas(logoImg, false);
+              const lw = W * 0.44;
+              ctx.drawImage(fullCanvas, (W - lw) / 2, H * 0.37, lw, lw);
+            }
+            bakedCardBackSrc = c.toDataURL("image/png");
+          } catch (e) {
+            bakedCardBackSrc = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+          }
+          onReady(bakedCardBackSrc);
+        }
+
+        svgImg.onload = svgImg.onerror = function () { svgDone = true; finishBake(); };
+        logoImg.onload = logoImg.onerror = function () { logoDone = true; finishBake(); };
+        svgImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+        logoImg.src = DATA.logoDataUri || "./originals/logo.webp";
+      }
+
+      /* ==================== 2. ZERO-JANK LANDSCAPE CANVAS ==================== */
+      let lastLandW = 0;
+      let lastLandH = 0;
+      function landscape(force) {
+        const c = $("land");
+        const w = c.clientWidth;
+        const h = c.clientHeight;
+        if (!w || !h) return;
+        if (!force && Math.abs(w - lastLandW) < 20 && Math.abs(h - lastLandH) < 64) return;
+        lastLandW = w;
+        lastLandH = h;
+
+        const d = Math.min(window.devicePixelRatio || 1, isLowTier ? 1.25 : 1.5);
+        c.width = Math.round(w * d);
+        c.height = Math.round(h * d);
+        const g = c.getContext("2d");
+        g.scale(d, d);
+
+        let seed = 633;
+        const rand = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; };
+
+        const starCount = Math.min(isLowTier ? 110 : 190, Math.floor((w * h) / 4200));
+        for (let i = 0; i < starCount; i++) {
+          const x = rand() * w;
+          const y = rand() * h * 0.78;
+          const r = Math.pow(rand(), 5) * 1.6 + 0.35;
+          g.fillStyle = "rgba(252,224,168," + (0.14 + 0.54 * rand()).toFixed(2) + ")";
+          g.beginPath();
+          g.arc(x, y, r, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        g.lineWidth = 0.65;
+        for (let i = 0; i < 3; i++) {
+          g.strokeStyle = "rgba(214, 180, 123, 0.14)";
+          g.beginPath();
+          g.arc(w / 2, h * 0.54, Math.min(w * 0.49, h * 0.47) - i * 7, 3.32, 6.1);
+          g.stroke();
+        }
+
+        const strokeColors = ["#85ad9e55", "#7da29555", "#ecc57988", "#8baf982c", "#caa26980", "#dcc49455"];
+        const topFills = ["#244c4f", "#1c3d44", "#132e36", "#0e2630", "#091d26", "#06141c"];
+        const stepX = isLowTier ? 4 : 3;
+        const contourLines = isLowTier ? 8 : 12;
+
+        for (let j = 0; j < 6; j++) {
+          const ridge = [];
+          const p = rand() * 12;
+          for (let x = 0; x <= w + stepX; x += stepX) {
+            const a = x / w;
+            const b = Math.abs(a - 0.5) * 2;
+            let y = 0.72 + j * 0.066 - b * (0.37 - j * 0.028);
+            for (let k = 1; k < 66; k *= 2) {
+              y += (Math.sin(a * 24 * k + p * k) * 0.063 / k) * (0.25 + b);
+            }
+            ridge.push([x, y * h + rand() * 1.2]);
+          }
+          g.beginPath();
+          for (let m = 0; m < ridge.length; m++) {
+            if (m) g.lineTo(ridge[m][0], ridge[m][1]);
+            else g.moveTo(ridge[m][0], ridge[m][1]);
+          }
+          g.strokeStyle = strokeColors[j];
+          g.stroke();
+
+          g.lineTo(w, h);
+          g.lineTo(0, h);
+          g.closePath();
+          let minY = h;
+          for (let m = 0; m < ridge.length; m++) {
+            if (ridge[m][1] < minY) minY = ridge[m][1];
+          }
+          const grad = g.createLinearGradient(0, minY, 0, h);
+          grad.addColorStop(0, topFills[j]);
+          grad.addColorStop(1, "#06131a");
+          g.fillStyle = grad;
+          g.fill();
+
+          for (let t = 0; t < contourLines; t++) {
+            g.beginPath();
+            for (let m = 0; m < ridge.length; m++) {
+              const rx = ridge[m][0];
+              const ry = ridge[m][1] + 3 + t * (4.4 + 2.0 * Math.sin(rx * 0.016 + p));
+              if (m) g.lineTo(rx, ry);
+              else g.moveTo(rx, ry);
+            }
+            g.strokeStyle = "rgba(186,206,169," + Math.max(0.005, 0.05 - t * 0.0038).toFixed(3) + ")";
+            g.stroke();
+          }
+        }
+      }
+
+      /* ==================== 3. PROCEDURAL WEB AUDIO SFX ENGINE (ZERO MP3 BLOAT!) ==================== */
+      let audio = null;
+      let noiseBuf = null;
+      let muted = true;
+
+      function ensureNoise() {
+        if (!audio) return null;
+        if (noiseBuf) return noiseBuf;
+        const len = Math.floor(audio.sampleRate * 0.45);
+        noiseBuf = audio.createBuffer(1, len, audio.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+        return noiseBuf;
+      }
+
+      function playOsc(freq, endFreq, dur, gainPeak, type, delay) {
+        if (muted || !audio) return;
+        try {
+          const t = audio.currentTime + (delay || 0);
+          const o = audio.createOscillator();
+          const v = audio.createGain();
+          o.type = type || "sine";
+          o.frequency.setValueAtTime(freq, t);
+          if (endFreq && endFreq !== freq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+          v.gain.setValueAtTime(0.0001, t);
+          v.gain.linearRampToValueAtTime(gainPeak, t + 0.012);
+          v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(v).connect(audio.destination);
+          o.start(t);
+          o.stop(t + dur + 0.03);
+        } catch (e) {}
+      }
+
+      function playNoise(freq, qVal, dur, gainPeak, delay) {
+        if (muted || !audio) return;
+        try {
+          const nb = ensureNoise();
+          if (!nb) return;
+          const t = audio.currentTime + (delay || 0);
+          const src = audio.createBufferSource();
+          src.buffer = nb;
+          const filter = audio.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(freq, t);
+          filter.Q.value = qVal || 2.4;
+          const v = audio.createGain();
+          v.gain.setValueAtTime(0.0001, t);
+          v.gain.linearRampToValueAtTime(gainPeak, t + 0.008);
+          v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          src.connect(filter).connect(v).connect(audio.destination);
+          src.start(t, Math.random() * 0.18, dur + 0.02);
+        } catch (e) {}
+      }
+
+      function sfxSlide(stepHint) {
+        const base = 1150 + ((Math.abs(stepHint || 0) % 5) * 140);
+        playNoise(base, 3.2, 0.055, 0.075, 0);
+      }
+
+      function sfxShuffle(totalMs) {
+        if (muted || !audio) return;
+        const sec = Math.max(0.8, (totalMs || 1450) / 1000);
+        const hits = 9;
+        for (let i = 0; i < hits; i++) {
+          const dt = (sec * 0.72) * (i / hits) + Math.random() * 0.025;
+          playNoise(980 + i * 110 + Math.random() * 200, 2.2, 0.065, 0.068, dt);
+        }
+        playOsc(784, 784, 0.55, 0.042, "triangle", sec * 0.80);
+        playOsc(1175, 1175, 0.75, 0.026, "sine", sec * 0.84);
+      }
+
+      function sfxFlip() {
+        playNoise(1500, 1.8, 0.11, 0.08, 0);
+        playOsc(245, 108, 0.14, 0.09, "sine", 0.05);
+        playOsc(587.3, 587.3, 0.42, 0.032, "triangle", 0.08);
+      }
+
+      function sfxCompassTick(ratio) {
+        const f = 1120 - Math.min(1, ratio || 0) * 320;
+        playNoise(f, 5.5, 0.024, 0.048, 0);
+        playOsc(f * 0.78, f * 0.52, 0.032, 0.022, "triangle", 0);
+      }
+
+      function sfxCompassLand() {
+        // Warm pentatonic singing bowl chord (D4-A4-E5)
+        playOsc(293.7, 293.7, 1.45, 0.055, "sine", 0);
+        playOsc(440.0, 440.0, 1.35, 0.038, "sine", 0.03);
+        playOsc(659.3, 659.3, 1.15, 0.024, "triangle", 0.07);
+      }
+
+      function sfxChoice(qIdx) {
+        const freqs = [523.3, 659.3, 784.0];
+        const f = freqs[Math.min(2, Math.max(0, qIdx || 0))];
+        playOsc(f * 1.45, f, 0.04, 0.025, "triangle", 0);
+        playOsc(f, f, 0.46, 0.048, "sine", 0.01);
+      }
+
+      function sfxIntroGather() {
+        playNoise(780, 1.5, 0.28, 0.065, 0);
+        playOsc(220, 440, 0.34, 0.036, "sine", 0.02);
+      }
+
+      function sfxIntroCut() {
+        playNoise(1750, 2.8, 0.075, 0.085, 0);
+        playNoise(1380, 2.2, 0.08, 0.075, 0.14);
+        playOsc(329.6, 220, 0.10, 0.04, "triangle", 0.18);
+      }
+
+      function sfxIntroFan() {
+        for (let i = 0; i < 6; i++) {
+          playNoise(1080 + i * 160, 2.8, 0.05, 0.055, i * 0.048);
+        }
+        playOsc(587.3, 587.3, 0.72, 0.032, "sine", 0.22);
+        playOsc(880.0, 880.0, 0.85, 0.022, "triangle", 0.28);
+      }
+
+      function sfxReveal(isRare) {
+        if (isRare) {
+          // Lush Chinese pentatonic rare drop fanfare + bass chime + haptic pulse
+          playOsc(146.8, 146.8, 1.65, 0.055, "sine", 0);
+          [587.3, 740.0, 880.0, 987.8, 1174.7, 1480.0].forEach(function (f, i) {
+            playOsc(f, f, 1.25, 0.040, "sine", i * 0.068);
+            playOsc(f * 2, f * 2, 0.55, 0.013, "triangle", i * 0.068 + 0.01);
+          });
+          if (navigator.vibrate) { try { navigator.vibrate([16, 36, 22, 36, 30]); } catch (e) {} }
+        } else {
+          // Gentle guqin pentatonic sweep
+          [293.7, 329.6, 392.0, 440.0, 587.3].forEach(function (f, i) {
+            playOsc(f, f, 0.85, 0.032, "triangle", i * 0.055);
+          });
+        }
+      }
+
+      function tone(i) {
+        playOsc([523, 659, 784, 988, 1046][(((i || 0) % 5) + 5) % 5], 0, 0.75, 0.04, "sine", 0);
+      }
+
+      $("sound").onclick = function () {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!audio && AC) audio = new AC();
+          if (audio && audio.resume) audio.resume();
+        } catch (e) {}
+        muted = !muted;
+        $("sound").setAttribute("aria-pressed", String(!muted));
+        $("sound").setAttribute("aria-label", muted ? "开启音效" : "关闭音效");
+        $("waves").setAttribute("d", muted ? "m16 10 5 5m0-5-5 5" : "M16 8q4 4 0 8m3-11q7 7 0 14");
+        if (!muted) sfxChoice(2);
+      };
+
+      function openModal(el) { el.classList.add("is-open"); }
+      function closeModal(el) { el.classList.remove("is-open"); }
+
+      $("help").onclick = function () { openModal(guideModal); };
+      $("closeGuide").onclick = function () { closeModal(guideModal); };
+      guideModal.addEventListener("click", function (e) { if (e.target === guideModal) closeModal(guideModal); });
+
+      function random(n) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          let v;
+          const arr = new Uint32Array(1);
+          const limit = 4294967296 - (4294967296 % n);
+          do {
+            window.crypto.getRandomValues(arr);
+            v = arr[0];
+          } while (v >= limit);
+          return v % n;
+        }
+        return Math.floor(Math.random() * n);
+      }
+
+      function cardUrl(numId) {
+        return "./cards/" + String(numId).padStart(2, "0") + ".jpg";
+      }
+
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+      }
+
+      function readDailyCount() {
+        try {
+          const raw = JSON.parse(localStorage.getItem("yys-daily-count") || "null");
+          if (raw && raw.date === getTodayKey()) return raw.count || 0;
+        } catch (e) {}
+        return 0;
+      }
+
+      function bumpDailyCount() {
+        try {
+          const count = readDailyCount() + 1;
+          localStorage.setItem("yys-daily-count", JSON.stringify({ date: getTodayKey(), count: count }));
+          return count;
+        } catch (e) {
+          return 1;
+        }
+      }
+
+      function updateTodayPill() {
+        const n = readDailyCount();
+        const pill = $("todayPill");
+        if (n > 0) {
+          pill.textContent = "今日已抽 " + n + " 张 · 每日一卡，随心再抽";
+          pill.hidden = false;
+        } else {
+          pill.hidden = true;
+        }
+      }
+
+      /* ==================== 4. APP STATE ==================== */
+      let deck = [];
+      let index = 0;
+      // phase: 0=full 88 fan (first!), 1=flipped art, 4=Q2+Q3, 2=word select/compass, 3=word landed, 6=poster result
+      let phase = 0;
+      let busy = false;
+      let card = 0;
+      let lastCard = 0;
+      let wordIdx = 0;
+      let seenCards = new Set();
+      let qStep = 0;
+      let qAnswers = { q1: null, q2: null, q3: null };
+      let useFullDeck = true;
+      let useFullWords = false;
+      let pickerShowAll = false;
+      let customNote = "";
+      let currentRare = null;
+      let echoTimer = null;
+      let pendingNext = null;
+      let poster = { dataUrl: "", blob: null };
+
+      function clearEcho() {
+        clearTimeout(echoTimer);
+        echoTimer = null;
+        pendingNext = null;
+        const bar = $("echoBar");
+        if (bar) { bar.classList.remove("is-visible"); bar.textContent = ""; }
+      }
+
+      function getActiveWordPool() {
+        if (useFullWords) return entries.map(function (_, i) { return i; });
+        const q3 = qAnswers.q3;
+        const q2 = qAnswers.q2;
+        const set = new Set();
+        function addOpt(opt) {
+          if (!opt) return;
+          if (opt.words && opt.words.length) {
+            opt.words.forEach(function (idx) { if (idx >= 0 && idx < entries.length) set.add(idx); });
+          } else if (opt.rec && opt.rec.length) {
+            opt.rec.forEach(function (n) { if (n >= 1 && n <= entries.length) set.add(n - 1); });
+          }
+        }
+        addOpt(q3);
+        addOpt(q2);
+        if (set.size > 0) return Array.from(set);
+        return entries.map(function (_, i) { return i; });
+      }
+
+      function getQ3WordIndices() {
+        const q3 = qAnswers.q3;
+        if (!q3) return [];
+        if (q3.words && q3.words.length) return q3.words.filter(function (idx) { return idx >= 0 && idx < entries.length; });
+        if (q3.rec && q3.rec.length) return q3.rec.filter(function (n) { return n >= 1 && n <= entries.length; }).map(function (n) { return n - 1; });
+        return [];
+      }
+
+      function getQ2WordIndices() {
+        const q2 = qAnswers.q2;
+        if (!q2) return [];
+        if (q2.words && q2.words.length) return q2.words.filter(function (idx) { return idx >= 0 && idx < entries.length; });
+        if (q2.rec && q2.rec.length) return q2.rec.filter(function (n) { return n >= 1 && n <= entries.length; }).map(function (n) { return n - 1; });
+        return [];
+      }
+
+      function pickWordCopy(wi) {
+        const wText = words[wi] || "";
+        const lines = wordLines[wText];
+        const cat = wordCategories[wText];
+        const acts = cat && miniActions[cat];
+        currentMainLine = (lines && lines.length) ? lines[random(lines.length)] : ((quotes[card - 1] || [""])[0] || "");
+        currentMiniAction = (acts && acts.length) ? acts[random(acts.length)] : ((entries[wi] || ["", ""])[1] || "");
+      }
+
+      function resetRound() {
+        clearEcho();
+        wordIdx = 0;
+        qStep = 0;
+        qAnswers = { q1: null, q2: null, q3: null };
+        useFullDeck = true;
+        useFullWords = false;
+        pickerShowAll = false;
+        customNote = "";
+        currentRare = null;
+        currentMainLine = "";
+        currentMiniAction = "";
+        notMatchIdx = -1;
+        if ($("notMatchBubble")) { $("notMatchBubble").hidden = true; $("notMatchBubble").textContent = ""; }
+        poster = { dataUrl: "", blob: null };
+        if ($("customNoteInput")) $("customNoteInput").value = "";
+        if ($("charCount")) $("charCount").textContent = "0 / 60";
+        setActiveDrawer("");
+      }
+
+      function mix() {
+        const q1 = qAnswers.q1;
+        const baseList = (!useFullDeck && q1 && q1.key && cardPools[q1.key] && cardPools[q1.key].length)
+          ? cardPools[q1.key].slice()
+          : Array.from({ length: FULL_COUNT }, function (_, i) { return i + 1; });
+        for (let i = baseList.length - 1; i > 0; i--) {
+          const k = random(i + 1);
+          const tmp = baseList[i];
+          baseList[i] = baseList[k];
+          baseList[k] = tmp;
+        }
+        if (lastCard && baseList[0] === lastCard && baseList.length > 1) {
+          const swapIdx = 1 + random(baseList.length - 1);
+          const tmp = baseList[0];
+          baseList[0] = baseList[swapIdx];
+          baseList[swapIdx] = tmp;
+        }
+        deck = baseList;
+        index = 0;
+      }
+
+      /* ==================== 5. LAZY CARD LOADER + ZOOM ==================== */
+      let current = null;
+      let zoomOriginSlot = null;
+
+      function closeZoomModal() {
+        if (!zoomModal.classList.contains("is-open")) return;
+        closeModal(zoomModal);
+        if (current && current.status === "ready" && zoomSlot.contains(current.img)) {
+          if (phase === 1 && zoomOriginSlot) {
+            setChildren(zoomOriginSlot, [current.img]);
+          } else if (phase === 2 || phase === 3) {
+            paintCard();
+          }
+        }
+      }
+
+      zoomModal.addEventListener("click", function (e) {
+        if (e.target === zoomModal || e.target === $("closeZoom") || e.target.tagName === "IMG") {
+          closeZoomModal();
+        }
+      });
+
+      function enlargeFromCurrent(originEl) {
+        if (!current || current.status !== "ready") return;
+        zoomOriginSlot = originEl || null;
+        if (originEl) {
+          setChildren(zoomSlot, [current.img]);
+        } else {
+          const clone = new Image();
+          clone.src = cardUrl(card);
+          clone.alt = "本轮图卡放大";
+          setChildren(zoomSlot, [clone]);
+        }
+        openModal(zoomModal);
+      }
+
+      const cardImgCache = new Map();
+      const CARD_CACHE_MAX = 24;
+      let preloadTimer = null;
+      let flipSeq = 0;
+
+      function touchCache(idStr, entry) {
+        if (cardImgCache.has(idStr)) cardImgCache.delete(idStr);
+        cardImgCache.set(idStr, entry);
+        if (cardImgCache.size > CARD_CACHE_MAX) {
+          for (const key of cardImgCache.keys()) {
+            if (current && current.id === key) continue;
+            cardImgCache.delete(key);
+            break;
+          }
+        }
+      }
+
+      function preloadCard(numId, priority) {
+        const idStr = String(numId).padStart(2, "0");
+        const existing = cardImgCache.get(idStr);
+        if (existing && existing.status !== "failed") {
+          touchCache(idStr, existing);
+          return existing;
+        }
+        const img = new Image();
+        img.alt = "本轮心象图卡";
+        img.decoding = "async";
+        if (priority) {
+          try { img.fetchPriority = priority; } catch (e) {}
+        }
+        const entry = {
+          id: idStr,
+          src: cardUrl(numId),
+          img: img,
+          status: "loading",
+          promise: null
+        };
+        entry.promise = new Promise(function (resolve) {
+          let settled = false;
+          function done(ok) {
+            if (settled) return;
+            settled = true;
+            entry.status = ok ? "ready" : "failed";
+            if (ok) img.classList.add("is-loaded");
+            if (current === entry) paintCard();
+            resolve(entry);
+          }
+          img.onload = function () {
+            if (img.decode) img.decode().then(function () { done(true); }, function () { done(true); });
+            else done(true);
+          };
+          img.onerror = function () { done(false); };
+          img.src = entry.src;
+          if (img.complete && img.naturalWidth > 0) {
+            if (img.decode) img.decode().then(function () { done(true); }, function () { done(true); });
+            else done(true);
+          }
+        });
+        touchCache(idStr, entry);
+        return entry;
+      }
+
+      function schedulePreloadAround(centerIdx) {
+        clearTimeout(preloadTimer);
+        preloadTimer = setTimeout(function () {
+          if (!deck.length) return;
+          const len = deck.length;
+          const offsets = [0, 1, -1, 2, -2];
+          for (let i = 0; i < offsets.length; i++) {
+            const idx = ((centerIdx + offsets[i]) % len + len) % len;
+            preloadCard(deck[idx], i === 0 ? "high" : "low");
+          }
+        }, 120);
+      }
+
+      function loadCard(numId, forceRetry) {
+        const idStr = String(numId).padStart(2, "0");
+        if (forceRetry) cardImgCache.delete(idStr);
+        const entry = preloadCard(numId, "high");
+        current = entry;
+        paintCard();
+        return entry;
+      }
+
+      function paintCard() {
+        if (!current || phase <= 0 || phase >= 4 || zoomModal.classList.contains("is-open")) return;
+        const img = current.img;
+        const status = current.status;
+        const id = current.id;
+        const retry = function () { loadCard(Number(id), true); };
+
+        if (phase === 2 || phase === 3) {
+          recall.disabled = status === "loading";
+          if (status === "ready") {
+            img.classList.add("is-loaded");
+            const label = document.createElement("span");
+            label.innerHTML = id + "号图<small>点击放大</small>";
+            setChildren(recall, [img, label]);
+            recall.onclick = function () { enlargeFromCurrent(null); };
+          } else {
+            recall.textContent = status === "loading" ? "加载中…" : "重试图卡";
+            recall.onclick = retry;
+          }
+          return;
+        }
+
+        const frontFace = solo.querySelector(".flip-face--front");
+        if (!frontFace) return;
+        if (status === "ready") {
+          img.classList.add("is-loaded");
+          if (!frontFace.contains(img)) {
+            img.classList.add("is-ready-now");
+            setChildren(frontFace, [img]);
+          }
+          $("sub").textContent = "点图能放大，不顺眼就换一张";
+        } else if (status === "failed") {
+          $("sub").textContent = "图片加载受阻，可点击重试";
+          const fb = document.createElement("div");
+          fb.className = "flip-fallback";
+          fb.innerHTML = "<span>图号</span><strong>" + id + "</strong>";
+          const rBtn = document.createElement("button");
+          rBtn.type = "button";
+          rBtn.textContent = "重新加载";
+          rBtn.onclick = function (e) { e.stopPropagation(); retry(); };
+          fb.appendChild(rBtn);
+          setChildren(frontFace, [fb]);
+        }
+      }
+
+      /* ==================== 6. VIRTUALIZED POOLED FAN ==================== */
+      let poolHalf = 4;
+      let poolSlots = [];
+      let hoveredCardEl = null;
+      let sheenTimer = null;
+      let animReleaseTimer = null;
+
+      function markFanAnimating(ms) {
+        fan.classList.add("is-anim");
+        clearTimeout(animReleaseTimer);
+        animReleaseTimer = setTimeout(function () { fan.classList.remove("is-anim"); }, ms || 420);
+      }
+
+      function buildCardPool() {
+        const desiredHalf = window.innerWidth < 760 ? (isLowTier ? 4 : 5) : 6;
+        if (poolSlots.length && desiredHalf === poolHalf) {
+          for (let i = 0; i < poolSlots.length; i++) {
+            const img = poolSlots[i].querySelector(".card-back-img");
+            if (img && bakedCardBackSrc && img.src !== bakedCardBackSrc) img.src = bakedCardBackSrc;
+          }
+          return;
+        }
+        poolHalf = desiredHalf;
+        poolSlots = [];
+        fan.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        for (let offset = -poolHalf; offset <= poolHalf; offset++) {
+          const cardEl = document.createElement("div");
+          cardEl.className = "card";
+          cardEl.dataset.offset = String(offset);
+          cardEl.setAttribute("aria-hidden", "true");
+          const img = document.createElement("img");
+          img.className = "card-back-img";
+          img.alt = "";
+          if (bakedCardBackSrc) img.src = bakedCardBackSrc;
+          const sheen = document.createElement("span");
+          sheen.className = "card-sheen";
+          cardEl.appendChild(img);
+          cardEl.appendChild(sheen);
+          frag.appendChild(cardEl);
+          poolSlots.push(cardEl);
+        }
+        fan.appendChild(frag);
+        cachedCardW = (poolSlots[poolHalf] && poolSlots[poolHalf].offsetWidth) || 0;
+      }
+
+      function clearHoverFocus() {
+        if (hoveredCardEl) {
+          hoveredCardEl.classList.remove("is-hovered");
+          hoveredCardEl = null;
+        }
+        fan.classList.remove("has-hover");
+      }
+
+      function triggerCardSheen(targetCard) {
+        if (isLowTier || reduced) return;
+        const cardEl = targetCard || poolSlots[poolHalf];
+        if (!cardEl) return;
+        const sheen = cardEl.querySelector(".card-sheen");
+        if (!sheen) return;
+        if (sheen.animate) {
+          sheen.animate(
+            [
+              { transform: "translate3d(-115%, 0, 0)", opacity: 0.9 },
+              { transform: "translate3d(115%, 0, 0)", opacity: 0 }
+            ],
+            { duration: 480, easing: "cubic-bezier(0.22, 0.85, 0.28, 1)" }
+          );
+          return;
+        }
+        sheen.classList.remove("is-sweeping");
+        void sheen.offsetWidth;
+        sheen.classList.add("is-sweeping");
+      }
+
+      function renderFan(shiftDir, fromDrag, fracOffset) {
+        if (!poolSlots.length) buildCardPool();
+        const sample = poolSlots[poolHalf];
+        if (!sample) return;
+        if (!cachedCardW) cachedCardW = sample.offsetWidth || 150;
+        const w = cachedCardW;
+        const dx = w * (window.innerWidth < 760 ? 0.275 : 0.25);
+        const frac = fracOffset || 0;
+        const len = Math.max(1, deck.length);
+
+        for (let idx = 0; idx < poolSlots.length; idx++) {
+          const el = poolSlots[idx];
+          const baseI = idx - poolHalf;
+          const i = baseI - frac;
+          const k = Math.abs(i);
+          el.dataset.i = String(((index + baseI) % len + len) % len);
+          const a = i * Math.min(4.0, 29 / Math.max(4, poolHalf));
+          const x = i * dx;
+          const y = x * Math.tan((a * Math.PI) / 360);
+          const centerLift = Math.max(0, 1 - k);
+          const arcLift = (1 - centerLift) * Math.min(k, 3) * w * 0.036 - centerLift * w * 0.056;
+          const sc = 0.96 + centerLift * 0.06;
+          const s = el.style;
+          s.setProperty("--a", a.toFixed(2) + "deg");
+          s.setProperty("--x", x.toFixed(1) + "px");
+          s.setProperty("--y", (y + arcLift).toFixed(1) + "px");
+          s.setProperty("--sc", sc.toFixed(3));
+          s.zIndex = String(50 - Math.round(k));
+          el.classList.toggle("active", k < 0.5);
+          s.opacity = k < 0.5 ? "1" : Math.max(0.50, 0.94 - k * 0.068).toFixed(2);
+        }
+
+        schedulePreloadAround(index);
+
+        if (shiftDir && !fromDrag) {
+          clearHoverFocus();
+          markFanAnimating(360);
+          const auraX = Math.max(-48, Math.min(48, shiftDir * 30));
+          fanAura.style.transform = "translate3d(" + auraX + "px, -6px, 0) scale(1.05)";
+
+          const incoming = poolSlots[poolHalf];
+          if (incoming && !reduced && incoming.animate) {
+            const ty = parseFloat(incoming.style.getPropertyValue("--y")) || 0;
+            incoming.animate(
+              [
+                { transform: "translate3d(-50%,-50%,0) translate3d(" + (shiftDir * 24) + "px," + (ty + 10) + "px,0) rotate(" + (shiftDir * 4.4) + "deg) scale(0.95)" },
+                { transform: "translate3d(-50%,-50%,0) translate3d(0," + (ty - 6) + "px,0) rotate(" + (-shiftDir * 1.1) + "deg) scale(1.03)", offset: 0.62 },
+                { transform: "translate3d(-50%,-50%,0) translate3d(0," + ty + "px,0) rotate(0deg) scale(1.02)" }
+              ],
+              { duration: 300, easing: "cubic-bezier(0.22, 0.85, 0.28, 1)" }
+            );
+          }
+
+          clearTimeout(sheenTimer);
+          sheenTimer = setTimeout(function () {
+            fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
+            triggerCardSheen(poolSlots[poolHalf]);
+          }, 160);
+        }
+      }
+
+      function move(nextIndex, fromDrag, fracOffset) {
+        if (busy || phase !== 0 || !deck.length) return;
+        const len = deck.length;
+        const norm = ((nextIndex % len) + len) % len;
+        let diff = norm - index;
+        if (diff > len / 2) diff -= len;
+        if (diff < -len / 2) diff += len;
+        const changed = norm !== index;
+        index = norm;
+        renderFan(diff > 0 ? 1 : diff < 0 ? -1 : 0, fromDrag, fracOffset);
+        if (changed) sfxSlide(index);
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (zoomModal.classList.contains("is-open") || guideModal.classList.contains("is-open") || phase !== 0) return;
+        if (e.key === "ArrowLeft") move(index - 1, false);
+        if (e.key === "ArrowRight") move(index + 1, false);
+      });
+
+      if (!isCoarsePointer) {
+        fan.addEventListener("pointerover", function (e) {
+          if (phase !== 0 || busy || isDragging || e.pointerType === "touch") return;
+          const target = e.target.closest(".card");
+          if (!target || target === hoveredCardEl) return;
+          if (hoveredCardEl) hoveredCardEl.classList.remove("is-hovered");
+          hoveredCardEl = target;
+          target.classList.add("is-hovered");
+          fan.classList.add("has-hover");
+
+          const tx = parseFloat(target.style.getPropertyValue("--x")) || 0;
+          const clampedX = Math.max(-110, Math.min(110, tx * 0.6));
+          fanAura.style.transform = "translate3d(" + clampedX + "px, -10px, 0) scale(1.04)";
+          triggerCardSheen(target);
+        });
+
+        stage.addEventListener("pointerleave", function () {
+          if (phase !== 0 || busy) return;
+          clearHoverFocus();
+          fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
+        });
+      }
+
+      let dragStart = null;
+      let isDragging = false;
+      let pendingDragX = null;
+      let dragRafId = 0;
+      let lastDragEndTs = 0;
+
+      function flushDragFrame() {
+        dragRafId = 0;
+        if (!dragStart || pendingDragX === null) return;
+        const dx = dragStart.x - pendingDragX;
+        const rawSteps = dx / dragStart.step;
+        const wholeSteps = Math.round(rawSteps);
+        const frac = rawSteps - wholeSteps;
+        const len = Math.max(1, deck.length);
+        const target = (dragStart.i + wholeSteps + len * 100) % len;
+        const auraX = Math.max(-54, Math.min(54, -dx * 0.22));
+        fanAura.style.transform = "translate3d(" + auraX.toFixed(1) + "px, -4px, 0) scale(1.04)";
+        move(target, true, frac);
+      }
+
+      stage.onpointerdown = function (e) {
+        if (phase !== 0 || busy || !e.isPrimary || e.button !== 0) return;
+        const active = poolSlots[poolHalf];
+        const now = performance.now();
+        if (momentumRafId) { cancelAnimationFrame(momentumRafId); momentumRafId = 0; }
+        dragStart = {
+          x: e.clientX,
+          y: e.clientY,
+          lastX: e.clientX,
+          lastTs: now,
+          vx: 0,
+          ts: Date.now(),
+          maxDist: 0,
+          i: index,
+          button: e.target.closest(".card"),
+          step: Math.max(32, (cachedCardW || (active && active.offsetWidth) || 140) * 0.34)
+        };
+        isDragging = false;
+        pendingDragX = null;
+        if (stage.setPointerCapture) {
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      };
+
+      stage.onpointermove = function (e) {
+        if (!dragStart || !e.isPrimary) return;
+        const now = performance.now();
+        const dt = Math.max(8, now - dragStart.lastTs);
+        dragStart.vx = 0.65 * dragStart.vx + 0.35 * ((dragStart.lastX - e.clientX) / dt);
+        dragStart.lastX = e.clientX;
+        dragStart.lastTs = now;
+        const dx = dragStart.x - e.clientX;
+        const dist = Math.hypot(dx, dragStart.y - e.clientY);
+        if (dist > dragStart.maxDist) dragStart.maxDist = dist;
+        if (dist > 8 && !isDragging) {
+          isDragging = true;
+          clearHoverFocus();
+          fan.classList.add("is-dragging");
+        }
+        if (isDragging) {
+          pendingDragX = e.clientX;
+          if (!dragRafId) dragRafId = requestAnimationFrame(flushDragFrame);
+        }
+      };
+
+      stage.onpointercancel = stage.onlostpointercapture = function (e) {
+        if (e.isPrimary) {
+          if (isDragging) {
+            lastDragEndTs = Date.now();
+            fan.classList.remove("is-dragging");
+            renderFan(0, true, 0);
+            fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
+          }
+          dragStart = null;
+          pendingDragX = null;
+          isDragging = false;
+        }
+      };
+
+      stage.onpointerup = function (e) {
+        if (!dragStart || !e.isPrimary) return;
+        const pick = dragStart;
+        const wasDrag = isDragging || pick.maxDist > 8 || Math.hypot(pick.x - e.clientX, pick.y - e.clientY) > 8;
+        dragStart = null;
+        pendingDragX = null;
+        isDragging = false;
+        if (wasDrag) {
+          lastDragEndTs = Date.now();
+          const dx = pick.x - e.clientX;
+          const allowFlick = pick.maxDist > 24 && Math.abs(pick.vx) > 0.38;
+          const len = Math.max(1, deck.length);
+          let curPos = dx / pick.step;
+          let vel = allowFlick ? Math.max(-2.4, Math.min(2.4, pick.vx * 14)) / pick.step * 26 : 0;
+
+          if (!allowFlick || Math.abs(vel) < 0.015) {
+            fan.classList.remove("is-dragging");
+            const settleIdx = (pick.i + Math.round(curPos) + len * 100) % len;
+            const prevIdx = index;
+            index = settleIdx;
+            if (index !== prevIdx) sfxSlide(index);
+            markFanAnimating(340);
+            renderFan(0, true, 0);
+            fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
+            clearTimeout(sheenTimer);
+            sheenTimer = setTimeout(function () { triggerCardSheen(poolSlots[poolHalf]); }, 150);
+            return;
+          }
+
+          // Real exponential momentum glide across deck slots (zero teleport!)
+          let lastT = performance.now();
+          let lastStep = Math.round(curPos);
+          function glide(now) {
+            const dt = Math.min(34, Math.max(4, now - lastT));
+            lastT = now;
+            curPos += vel * (dt / 16.67);
+            vel *= Math.pow(0.84, dt / 16.67);
+            const whole = Math.round(curPos);
+            const frac = curPos - whole;
+            const nextIdx = (pick.i + whole + len * 100) % len;
+            if (whole !== lastStep) {
+              lastStep = whole;
+              index = nextIdx;
+              sfxSlide(index);
+            }
+            const auraX = Math.max(-44, Math.min(44, -vel * 48));
+            fanAura.style.transform = "translate3d(" + auraX.toFixed(1) + "px, -4px, 0) scale(1.03)";
+            renderFan(0, true, frac);
+            if (Math.abs(vel) > 0.022) {
+              momentumRafId = requestAnimationFrame(glide);
+            } else {
+              momentumRafId = 0;
+              fan.classList.remove("is-dragging");
+              markFanAnimating(300);
+              renderFan(0, true, 0);
+              fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
+              clearTimeout(sheenTimer);
+              sheenTimer = setTimeout(function () { triggerCardSheen(poolSlots[poolHalf]); }, 140);
+            }
+          }
+          momentumRafId = requestAnimationFrame(glide);
+          return;
+        }
+        if (busy || phase !== 0 || !pick.button) return;
+        if (Date.now() - lastDragEndTs < 160 || Date.now() - pick.ts > 550) return;
+        index = Number(pick.button.dataset.i);
+        advance(pick.button);
+      };
+
+      /* ==================== 7. ADAPTIVE SHUFFLE ==================== */
+      shuffleBtn.onclick = async function () {
+        if (busy || phase !== 0 || !deck.length) return;
+        busy = true;
+        dragStart = null;
+        clearHoverFocus();
+        fanAura.style.transform = "";
+        const anim = [];
+        const timers = [];
+        const fx = document.createElement("div");
+        const controls = [shuffleBtn, go];
+        const label = shuffleBtn.querySelector("span");
+        const duration = isLowTier ? 1150 : 1450;
+
+        function play(el, frames, ms, delay) {
+          const a = el.animate(frames, { duration: ms || duration, delay: delay || 0, fill: "both" });
+          anim.push(a);
+          return a;
+        }
+
+        try {
+          if (reduced || !fan.animate) { tone(2); return; }
+          controls.forEach(function (b) { b.disabled = true; });
+          if (label) label.textContent = "洗牌中";
+          const cards = poolSlots;
+          const w = cards[poolHalf].offsetWidth || 150;
+          const span = Math.min(w * 1.18, window.innerWidth * 0.30);
+          fan.classList.add("mixing");
+
+          const particleCount = isLowTier ? 0 : (window.innerWidth < 760 ? 12 : 24);
+          fx.className = "magic";
+          fx.innerHTML =
+            `<svg viewBox="0 0 220 220">${rings(110, 110, 103)}</svg><div class="flare"></div>` +
+            repeat(particleCount, function () { return "<i></i>"; });
+          stage.appendChild(fx);
+
+          play(
+            fx.firstChild,
+            [
+              { transform: "scale(.48) rotate(-95deg)", opacity: 0 },
+              { transform: "scale(1) rotate(0deg)", opacity: 0.8, offset: 0.34 },
+              { transform: "scale(.94) rotate(115deg)", opacity: 0.6, offset: 0.65 },
+              { transform: "scale(1.2) rotate(165deg)", opacity: 0 }
+            ],
+            Math.round(duration * 0.88),
+            0
+          );
+          play(
+            fx.querySelector(".flare"),
+            [
+              { transform: "scaleX(0)", opacity: 0 },
+              { transform: "scaleX(.45)", opacity: 0.9, offset: 0.25 },
+              { transform: "scaleX(1)", opacity: 0 }
+            ],
+            520,
+            Math.round(duration * 0.62)
+          );
+          fx.querySelectorAll("i").forEach(function (el, j) {
+            const angle = j * 2.4;
+            const r = w * (0.8 + Math.random() * 1.45);
+            const pos = function (t) {
+              return "translate3d(" + (Math.cos(angle) * r * t).toFixed(1) + "px," + (Math.sin(angle) * r * 0.6 * t).toFixed(1) + "px,0) rotate(" + angle.toFixed(2) + "rad)";
+            };
+            play(
+              el,
+              [
+                { transform: pos(0.18), opacity: 0 },
+                { transform: pos(0.68), opacity: 1, offset: 0.4 },
+                { transform: pos(1) + " scale(.15)", opacity: 0 }
+              ],
+              480 + Math.random() * 340,
+              j % 2 ? 420 : Math.round(duration * 0.58) + Math.random() * 160
+            );
+          });
+
+          const ease = "cubic-bezier(.32,0,.17,1)";
+          for (let idx = 0; idx < cards.length; idx++) {
+            const el = cards[idx];
+            const i = idx - poolHalf;
+            const depth = Math.abs(i) / Math.max(1, poolHalf);
+            const side = i < 0 ? -1 : 1;
+            const pose = function (x, y, a, s, tilt) {
+              const t3d = "translate3d(-50%,-50%,0) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + a.toFixed(1) + "deg) scale(" + s + ")";
+              return !isLowTier && tilt ? t3d + " rotateY(" + tilt + "deg)" : t3d;
+            };
+            const home = pose(
+              parseFloat(el.style.getPropertyValue("--x")) || 0,
+              parseFloat(el.style.getPropertyValue("--y")) || 0,
+              parseFloat(el.style.getPropertyValue("--a")) || 0,
+              1,
+              0
+            );
+            const frame = function (offset, transform) { return { offset: offset, transform: transform, easing: ease }; };
+            const stack = pose(i * 0.6, depth * 6, i * 0.35, 0.78, 0);
+            const splitA = i === 0
+              ? pose(-span * 0.5, -w * 0.22, -14, 0.80, -20)
+              : pose(side * span * (0.64 + 0.3 * depth), w * (depth * 0.18 - 0.08), side * (12 + depth * 16), 0.74, side * 16);
+            const splitB = i === 0
+              ? pose(span * 0.42, w * 0.15, 12, 0.78, 22)
+              : pose(side * span * 0.36, side * w * 0.30, -side * 10, 0.73, side * 30);
+
+            play(el, [
+              frame(0, home),
+              frame(0.04 * (1 - depth), home),
+              frame(0.20, i === 0 ? pose(0, -w * 0.17, -5, 0.85, 0) : stack),
+              frame(0.39, splitA),
+              frame(0.50, splitB),
+              frame(0.60, pose(-side * span * (0.54 + depth * 0.26), w * (0.08 - depth * 0.15), -side * (10 + depth * 14), 0.75, 0)),
+              frame(0.69 + 0.06 * depth, stack),
+              frame(0.79 + 0.04 * depth, pose(i * 1.4, depth * 8, i * 0.6, 0.9, 0)),
+              frame(0.98 + 0.02 * depth, home),
+              frame(1, home)
+            ], duration, 0);
+          }
+          play(shuffleBtn.firstElementChild, [{ transform: "rotate(0)" }, { transform: "rotate(720deg)" }], duration, 0);
+          sfxShuffle(duration);
+          await anim[anim.length - 1].finished;
+        } catch (err) {
+        } finally {
+          timers.forEach(clearTimeout);
+          anim.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+          if (fx.parentNode) fx.parentNode.removeChild(fx);
+          mix();
+          renderFan(0, false);
+          void fan.offsetWidth;
+          fan.classList.remove("mixing");
+          controls.forEach(function (b) { b.disabled = false; });
+          if (label) label.textContent = "洗牌";
+          busy = false;
+          triggerCardSheen(poolSlots[poolHalf]);
+        }
+      };
+
+      /* ==================== 8. DECODE-GATED 3D FLIP & SWAP ==================== */
+      function warmSwapCandidates() {
+        setTimeout(function () {
+          if (phase !== 1) return;
+          const pool = deck.filter(function (id) { return !seenCards.has(id); });
+          for (let i = 0; i < Math.min(3, pool.length); i++) {
+            preloadCard(pool[random(pool.length)], "low");
+          }
+        }, 420);
+      }
+
+      function mount3DFlip(cardNum, immediateFlipped, onFlipDone) {
+        const mySeq = ++flipSeq;
+        solo.innerHTML =
+          '<div class="reveal-wrap">' +
+          '<div class="reveal-halo" id="revealHalo" aria-hidden="true"></div>' +
+          '<button type="button" class="flip-scene" id="flipScene" aria-label="放大查看本轮图卡">' +
+          '<div class="flip-card" id="flipCard">' +
+          '<div class="flip-face flip-face--back"><img class="card-back-img" src="' + bakedCardBackSrc + '" alt="" /></div>' +
+          '<div class="flip-face flip-face--front"></div>' +
+          "</div></button></div>";
+
+        const flipScene = $("flipScene");
+        const flipCard = $("flipCard");
+        const halo = $("revealHalo");
+        const frontFace = flipCard.querySelector(".flip-face--front");
+
+        flipScene.onclick = function () { enlargeFromCurrent(frontFace); };
+        const entry = loadCard(cardNum);
+
+        function startFlip() {
+          if (mySeq !== flipSeq || phase !== 1) return;
+          flipCard.classList.remove("is-loading");
+          paintCard();
+
+          if (immediateFlipped || reduced) {
+            flipCard.classList.add("is-flipped", "is-settled");
+            if (onFlipDone) onFlipDone();
+            warmSwapCandidates();
+            return;
+          }
+
+          halo.classList.add("is-burst");
+          sfxFlip();
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              if (mySeq !== flipSeq) return;
+              flipCard.classList.add("is-flipped");
+              setTimeout(function () { halo.classList.remove("is-burst"); }, 360);
+              setTimeout(function () {
+                if (mySeq !== flipSeq) return;
+                flipCard.classList.add("is-settled");
+                if (onFlipDone) onFlipDone();
+                warmSwapCandidates();
+              }, 640);
+            });
+          });
+        }
+
+        if (entry.status === "ready" || entry.status === "failed" || immediateFlipped) {
+          startFlip();
+          return;
+        }
+
+        // Hold face-down showing gold card-back until JPG is downloaded & decoded (max 1500ms)!
+        flipCard.classList.add("is-loading");
+        $("sub").textContent = "翻开看看…";
+        let flipped = false;
+        function proceed() {
+          if (flipped) return;
+          flipped = true;
+          startFlip();
+        }
+        const gateTimer = setTimeout(proceed, 1500);
+        entry.promise.then(function () {
+          clearTimeout(gateTimer);
+          proceed();
+        });
+      }
+
+      swapBtn.onclick = function () {
+        if (busy || phase !== 1) return;
+        busy = true;
+        swapBtn.disabled = true;
+        go.disabled = true;
+        sfxSlide(card);
+
+        let pool = deck.filter(function (id) { return !seenCards.has(id); });
+        if (!pool.length) {
+          seenCards.clear();
+          seenCards.add(card);
+          pool = deck.filter(function (id) { return id !== card; });
+        }
+        // Prefer an already-cached unviewed card for zero-wait swap!
+        const readyPool = pool.filter(function (id) {
+          const hit = cardImgCache.get(String(id).padStart(2, "0"));
+          return hit && hit.status === "ready";
+        });
+        const pickFrom = readyPool.length ? readyPool : pool;
+        card = pickFrom[random(pickFrom.length)];
+        seenCards.add(card);
+        preloadCard(card, "high");
+
+        const flipSceneEl = $("flipScene");
+        function finishSwap() {
+          busy = false;
+          swapBtn.disabled = false;
+          go.disabled = false;
+        }
+        if (flipSceneEl && !reduced) {
+          flipSceneEl.classList.add("is-swapping");
+          setTimeout(function () {
+            mount3DFlip(card, false, finishSwap);
+          }, 200);
+        } else {
+          mount3DFlip(card, false, finishSwap);
+        }
+      };
+
+      /* ==================== 9. 2 QUESTIONS AFTER CARD DRAW (Q2 行动方向 / Q3 推荐字卡) ==================== */
+      function renderQuestion(animateSwitch) {
+        const render = function () {
+          const spec = FLOW_QS[qStep];
+          if (!spec) { show(2); return; }
+          clearEcho();
+          $("qSkip").disabled = false;
+
+          $("qPrev").hidden = qStep === 0;
+          const dots = document.querySelectorAll("#qDots .q-dot");
+          for (let i = 0; i < dots.length; i++) {
+            dots[i].classList.toggle("is-current", i === qStep);
+            dots[i].classList.toggle("is-done", i < qStep);
+          }
+          $("qKicker").textContent = (qStep + 1) + " / " + TOTAL_Q;
+          $("prompt").innerText = spec.title;
+          $("qHint").textContent = spec.hint || "";
+
+          const choicesEl = $("choices");
+          choicesEl.classList.toggle("is-grid", spec.options.length >= 6);
+
+          setChildren(
+            choicesEl,
+            spec.options.map(function (opt) {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = opt.label;
+              const cur = qAnswers[spec.id];
+              if (cur && cur.key === opt.key) b.classList.add("is-selected");
+              b.onclick = function () {
+                if (busy) return;
+                busy = true;
+                sfxChoice(qStep);
+                qAnswers[spec.id] = opt;
+                $("qSkip").disabled = true;
+                const btns = choicesEl.querySelectorAll("button");
+                for (let j = 0; j < btns.length; j++) {
+                  btns[j].disabled = true;
+                  btns[j].classList.toggle("is-selected", btns[j] === b);
+                  btns[j].classList.toggle("is-dimmed", btns[j] !== b);
+                }
+                const bar = $("echoBar");
+                if (bar && opt.echo) {
+                  bar.textContent = opt.echo;
+                  bar.classList.add("is-visible");
+                  $("qHint").textContent = "点这句直接下一题";
+                }
+                pendingNext = function () {
+                  clearEcho();
+                  busy = false;
+                  if (qStep < TOTAL_Q - 1) {
+                    qStep += 1;
+                    renderQuestion(true);
+                  } else {
+                    useFullWords = false;
+                    show(2);
+                  }
+                };
+                echoTimer = setTimeout(pendingNext, opt.echo ? 720 : 200);
+              };
+              return b;
+            })
+          );
+        };
+
+        if (animateSwitch && !reduced) {
+          $("questions").classList.add("is-switching");
+          setTimeout(function () {
+            render();
+            $("questions").classList.remove("is-switching");
+          }, 160);
+        } else {
+          render();
+        }
+      }
+
+      $("echoBar").onclick = function () {
+        if (pendingNext) pendingNext();
+      };
+
+      $("qPrev").onclick = function () {
+        if (busy && pendingNext) { clearEcho(); busy = false; }
+        else if (busy) return;
+        if (qStep > 0) {
+          qStep -= 1;
+          renderQuestion(true);
+        }
+      };
+
+      $("qSkip").onclick = function () {
+        clearEcho();
+        busy = false;
+        const spec = FLOW_QS[qStep];
+        if (spec) qAnswers[spec.id] = null;
+        if (qStep < TOTAL_Q - 1) {
+          qStep += 1;
+          renderQuestion(true);
+        } else {
+          useFullWords = false;
+          show(2);
+        }
+      };
+
+      /* ==================== 10. DECK POOL & RECOMMENDED WORD SELECTION ==================== */
+      function updateDeckPoolPill() {
+        const pill = $("deckPoolToggle");
+        if (pill) pill.hidden = true;
+      }
+
+      function renderWordRecPanel() {
+        const panel = $("wordRecPanel");
+        if (panel) panel.hidden = true;
+        main.classList.remove("has-rec-words");
+        updateDeckPoolPill();
+      }
+
+      /* ==================== 11. LEGIBLE, ZERO-BS 1080x1920 POSTER (ANDROID + IOS OPTIMIZED!) ==================== */
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function wrapChineseText(ctx, text, maxW) {
+        const chars = Array.from(text || "");
+        const noStart = "，。；：！？、）」』”’—…,.!?;:)》〉】";
+        const noEnd = "「『“（《〈【(";
+        const lines = [];
+        let line = "";
+        let i = 0;
+        while (i < chars.length) {
+          const ch = chars[i];
+          if (ch === "\n") {
+            if (line) lines.push(line);
+            line = "";
+            i++;
+            continue;
+          }
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxW && line) {
+            if (noStart.indexOf(ch) !== -1) {
+              let glued = test;
+              i++;
+              while (i < chars.length && noStart.indexOf(chars[i]) !== -1) {
+                glued += chars[i];
+                i++;
+              }
+              lines.push(glued);
+              line = "";
+              continue;
+            }
+            const prevChar = line.slice(-1);
+            if (noEnd.indexOf(prevChar) !== -1 && line.length > 1) {
+              lines.push(line.slice(0, -1));
+              line = prevChar + ch;
+            } else {
+              lines.push(line);
+              line = ch;
+            }
+          } else {
+            line = test;
+          }
+          i++;
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawSpacedText(ctx, text, x, y, spacing, align) {
+        const chars = Array.from(text);
+        const widths = chars.map(function (c) { return ctx.measureText(c).width; });
+        const total = widths.reduce(function (s, v) { return s + v; }, 0) + spacing * Math.max(0, chars.length - 1);
+        let cx = x;
+        if (align === "center") cx = x - total / 2;
+        else if (align === "right") cx = x - total;
+        ctx.save();
+        ctx.textAlign = "left";
+        for (let i = 0; i < chars.length; i++) {
+          ctx.fillText(chars[i], cx, y);
+          cx += widths[i] + spacing;
+        }
+        ctx.restore();
+      }
+
+      function loadImageEl(src) {
+        for (const entry of cardImgCache.values()) {
+          if (entry.src === src && entry.status === "ready") {
+            return Promise.resolve(entry.img);
+          }
+        }
+        return new Promise(function (resolve, reject) {
+          const im = new Image();
+          im.decoding = "async";
+          im.onload = function () { resolve(im); };
+          im.onerror = reject;
+          im.src = src;
+        });
+      }
+
+      let cachedMarkImg = null;
+      async function renderPoster() {
+        const W = 1080;
+        const H = 1920;
+        const cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const ctx = cv.getContext("2d");
+
+        const serif = '"Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","STZhongsong","SimSun",Georgia,serif';
+        const sans = '-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+
+        // 1. Emerald-obsidian gradient backdrop
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.34, 80, W * 0.5, H * 0.5, H * 0.72);
+        bg.addColorStop(0, "#1c4344");
+        bg.addColorStop(0.45, "#0d2429");
+        bg.addColorStop(1, "#051015");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        let seed = 821;
+        const rand = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; };
+        for (let i = 0; i < 72; i++) {
+          ctx.fillStyle = "rgba(250,224,168," + (0.1 + rand() * 0.34).toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(rand() * W, rand() * H, 1 + rand() * 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const isRareCard = Boolean(!customNote && currentRare);
+        // Antique burnished dark-gold rim on exported rare PNG
+        ctx.strokeStyle = isRareCard ? "rgba(184, 144, 68, 0.90)" : "rgba(228, 200, 146, 0.44)";
+        ctx.lineWidth = isRareCard ? 3.4 : 2.4;
+        drawRoundedRect(ctx, 40, 40, W - 80, H - 80, 28);
+        ctx.stroke();
+
+        ctx.strokeStyle = isRareCard ? "rgba(218, 180, 102, 0.36)" : "rgba(228, 200, 146, 0.18)";
+        ctx.lineWidth = 1.3;
+        drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 20);
+        ctx.stroke();
+
+        // 2. Stately top brand header (46px bold serif)
+        ctx.fillStyle = isRareCard ? "#f6dca2" : "#f9eac9";
+        ctx.font = "600 46px " + serif;
+        ctx.textBaseline = "middle";
+        drawSpacedText(ctx, "玉瑶司 · 心象卡", W / 2, 112, 12, "center");
+
+        if (isRareCard) {
+          ctx.save();
+          const rbGrad = ctx.createLinearGradient(74, 88, 224, 134);
+          rbGrad.addColorStop(0, "rgba(222, 178, 86, 0.94)");
+          rbGrad.addColorStop(1, "rgba(164, 122, 42, 0.92)");
+          drawRoundedRect(ctx, 74, 88, 154, 46, 23);
+          ctx.fillStyle = rbGrad;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 240, 198, 0.86)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = "#241808";
+          ctx.font = "600 22px " + sans;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("★ 大吉签", 151, 112);
+          ctx.restore();
+        }
+
+        // 3. EXACT 3:4 painting (480x640, zero crop!) + real corpus 主金句 & 今日小动作
+        const artImg = await loadImageEl(cardUrl(card));
+        const entry = entries[wordIdx] || ["", ""];
+        const wordText = entry[0] || "";
+        const adviceText = customNote
+          ? customNote
+          : (isRareCard ? (currentRare.title + "\n" + currentRare.action) : (currentMiniAction || entry[1] || ""));
+        const qData = quotes[card - 1] || ["", ""];
+        const quoteText = isRareCard ? (currentMainLine || qData[0] || "") : (currentMainLine || qData[0] || "");
+        const quoteSrc = "";
+
+        const artW = 480;
+        const artH = 640;
+        const artX = (W - artW) / 2;
+        const artY = 148;
+
+        ctx.save();
+        ctx.shadowColor = isRareCard ? "rgba(182, 142, 66, 0.30)" : "rgba(104, 154, 120, 0.28)";
+        ctx.shadowBlur = 30;
+        drawRoundedRect(ctx, artX, artY, artW, artH, 20);
+        ctx.fillStyle = "#0b1a1e";
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        drawRoundedRect(ctx, artX, artY, artW, artH, 20);
+        ctx.clip();
+        ctx.drawImage(artImg, artX, artY, artW, artH);
+        ctx.restore();
+
+        ctx.strokeStyle = isRareCard ? "rgba(196, 156, 76, 0.80)" : "rgba(232, 204, 148, 0.68)";
+        ctx.lineWidth = isRareCard ? 2.8 : 2.4;
+        drawRoundedRect(ctx, artX, artY, artW, artH, 20);
+        ctx.stroke();
+
+        // Generous open sky (88px gap!) + crisp pairing × divider
+        const pairY = artY + artH + 44;
+        ctx.save();
+        ctx.strokeStyle = "rgba(226, 200, 146, 0.42)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 134, pairY);
+        ctx.lineTo(W / 2 - 32, pairY);
+        ctx.moveTo(W / 2 + 32, pairY);
+        ctx.lineTo(W / 2 + 134, pairY);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(242, 218, 166, 0.84)";
+        ctx.font = "400 32px " + sans;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("×", W / 2, pairY + 1);
+        ctx.restore();
+
+        // Independent framed Word Card tile (hero 54px bold!)
+        const plaqueY = artY + artH + 140;
+        ctx.save();
+        ctx.font = "600 54px " + sans;
+        const wChars = Array.from(wordText);
+        const wSpace = wChars.length >= 4 ? 6 : 16;
+        const rawW = wChars.reduce(function (s, ch) { return s + ctx.measureText(ch).width; }, 0) + wSpace * Math.max(0, wChars.length - 1);
+        const pillW = Math.max(296, rawW + 122);
+        const pillH = 104;
+        const pillX = (W - pillW) / 2;
+        const pillY = plaqueY - pillH / 2;
+
+        const pGrad = ctx.createLinearGradient(pillX, pillY, pillX, pillY + pillH);
+        pGrad.addColorStop(0, isRareCard ? "#3c3b28" : "#315742");
+        pGrad.addColorStop(1, isRareCard ? "#1e1f17" : "#162b22");
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 22);
+        ctx.fillStyle = pGrad;
+        ctx.shadowColor = "rgba(0,0,0,0.50)";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 6;
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+
+        ctx.strokeStyle = isRareCard ? "rgba(196, 156, 76, 0.88)" : "rgba(242, 216, 160, 0.84)";
+        ctx.lineWidth = 2.4;
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 22);
+        ctx.stroke();
+
+        ctx.strokeStyle = isRareCard ? "rgba(218, 180, 102, 0.34)" : "rgba(242, 216, 160, 0.28)";
+        ctx.lineWidth = 1.2;
+        drawRoundedRect(ctx, pillX + 7, pillY + 7, pillW - 14, pillH - 14, 16);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff5dc";
+        ctx.textBaseline = "middle";
+        drawSpacedText(ctx, wordText, W / 2, plaqueY + 1, wSpace, "center");
+        ctx.restore();
+
+        // 4. Center zone: Distinct typographic hierarchy (Quote 52-58 > Body 36-44 > Source/Label 32!)
+        const zoneTop = plaqueY + 78;
+        const footerDividerY = 1662;
+        const zoneH = footerDividerY - zoneTop;
+        const panelW = W - 156;
+        const panelX = 78;
+        const textMaxW = panelW - 84;
+
+        const qFont = Array.from(quoteText).length <= 11 ? 58 : 52;
+        const qLH = Math.round(qFont * 1.38);
+        ctx.font = "600 " + qFont + "px " + serif;
+        const qLines = wrapChineseText(ctx, quoteText, panelW - 20);
+        const qSrcH = quoteSrc ? 52 : 0;
+
+        let aFont = 42;
+        let aLH = 64;
+        let aLines = [];
+        const padTop = 36;
+        const labelH = 50;
+        const padBot = 32;
+        for (const trySize of [44, 42, 40, 38, 36]) {
+          aFont = trySize;
+          aLH = Math.round(trySize * 1.52);
+          ctx.font = "400 " + trySize + "px " + sans;
+          aLines = wrapChineseText(ctx, adviceText, textMaxW);
+          const cardH = padTop + labelH + aLines.length * aLH + padBot;
+          const totalBlock = qLines.length * qLH + qSrcH + 34 + cardH;
+          if (totalBlock <= zoneH - 20) break;
+        }
+
+        const cardH = padTop + labelH + aLines.length * aLH + padBot;
+        const totalBlock = qLines.length * qLH + qSrcH + 34 + cardH;
+        let cy = zoneTop + Math.max(14, (zoneH - totalBlock) / 2);
+
+        ctx.save();
+        ctx.font = "600 " + qFont + "px " + serif;
+        ctx.fillStyle = "#fff4d9";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < qLines.length; i++) {
+          ctx.fillText(qLines[i], W / 2, cy + i * qLH + qLH / 2);
+        }
+        cy += qLines.length * qLH;
+
+        if (quoteSrc) {
+          ctx.font = "400 32px " + sans;
+          ctx.fillStyle = "rgba(218, 232, 222, 0.82)";
+          ctx.fillText(quoteSrc, W / 2, cy + 25);
+          cy += qSrcH;
+        }
+        ctx.restore();
+
+        cy += 34;
+
+        ctx.save();
+        drawRoundedRect(ctx, panelX, cy, panelW, cardH, 24);
+        ctx.fillStyle = isRareCard ? "rgba(28, 32, 26, 0.78)" : "rgba(14, 42, 42, 0.78)";
+        ctx.fill();
+        ctx.strokeStyle = isRareCard ? "rgba(196, 156, 76, 0.44)" : "rgba(222, 196, 142, 0.36)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = isRareCard ? "#e6c374" : "#edd090";
+        ctx.font = "600 32px " + sans;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const headingTxt = customNote ? "留给自己的一句话" : (isRareCard ? "大吉 · 隐藏签" : "今日小动作");
+        ctx.fillText(headingTxt, panelX + 42, cy + padTop + 16);
+
+        ctx.strokeStyle = isRareCard ? "rgba(196, 156, 76, 0.42)" : "rgba(232, 204, 148, 0.42)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(panelX + 42 + ctx.measureText(headingTxt).width + 20, cy + padTop + 16);
+        ctx.lineTo(panelX + panelW - 42, cy + padTop + 16);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f4f7f0";
+        ctx.font = "400 " + aFont + "px " + sans;
+        let ty = cy + padTop + labelH + aLH / 2;
+        for (let l = 0; l < aLines.length; l++) {
+          ctx.fillText(aLines[l], panelX + 42, ty + l * aLH);
+        }
+        ctx.restore();
+
+        // 5. High-contrast Footer (distinct 42 / 28 / 25 hierarchy!)
+        ctx.strokeStyle = isRareCard ? "rgba(196, 156, 76, 0.36)" : "rgba(226, 200, 146, 0.34)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(92, footerDividerY);
+        ctx.lineTo(W - 92, footerDividerY);
+        ctx.stroke();
+
+        const idStr = String(card).padStart(2, "0");
+        const nowD = new Date();
+        const stampDate = nowD.getFullYear() + "." + String(nowD.getMonth() + 1).padStart(2, "0") + "." + String(nowD.getDate()).padStart(2, "0");
+
+        ctx.fillStyle = isRareCard ? "#f5d78c" : "#f6e4b2";
+        ctx.font = "600 42px " + sans;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+          (isRareCard ? "★ 我抽到大吉签 " : "我抽到了 ") + idStr + "号 ×『" + wordText + "』，你呢？",
+          W / 2,
+          footerDividerY + 58
+        );
+
+        ctx.fillStyle = "rgba(220, 234, 224, 0.90)";
+        ctx.font = "400 28px " + sans;
+        ctx.fillText(stampDate + "  ·  报个图号，看看谁一样", W / 2, footerDividerY + 114);
+
+        ctx.fillStyle = "rgba(198, 214, 206, 0.70)";
+        ctx.font = "400 25px " + sans;
+        ctx.fillText("仅供娱乐参考", W / 2, footerDividerY + 162);
+
+        if (bakedMarkDataUri) {
+          try {
+            if (!cachedMarkImg) cachedMarkImg = await loadImageEl(bakedMarkDataUri);
+            ctx.save();
+            ctx.globalAlpha = 0.88;
+            ctx.drawImage(cachedMarkImg, W - 134, footerDividerY + 34, 68, 68);
+            ctx.restore();
+          } catch (e) {}
+        }
+
+        const blob = await new Promise(function (resolve) {
+          if (cv.toBlob) cv.toBlob(resolve, "image/png");
+          else resolve(null);
+        });
+        let displayUrl = "";
+        if (blob && window.URL && URL.createObjectURL) {
+          displayUrl = URL.createObjectURL(blob);
+        } else {
+          displayUrl = cv.toDataURL("image/png");
+        }
+        return { dataUrl: displayUrl, blob: blob };
+      }
+
+      /* ==================== 12. RESULT PAGE & 2-TAB DRAWERS ==================== */
+      let currentChainText = "";
+
+      function copyTextCompat(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function renderWordPickerGrid() {
+        const recPool = getQ3WordIndices().concat(getQ2WordIndices());
+        const uniqRec = Array.from(new Set(recPool));
+        const hasRec = uniqRec.length > 0;
+        const list = (pickerShowAll || !hasRec)
+          ? entries.map(function (_, i) { return i; })
+          : uniqRec;
+
+        $("pickerLabel").textContent = (pickerShowAll || !hasRec)
+          ? "全部 " + entries.length + " 张字卡 · 点一下换图"
+          : "顺手的推荐字卡 · 点一下换图";
+        $("pickerPoolToggle").hidden = !hasRec;
+        $("pickerPoolToggle").textContent = pickerShowAll ? "只看推荐" : "展开全 " + entries.length + " 字卡";
+
+        setChildren(
+          $("wordPickerRow"),
+          list.map(function (wi) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "word-mini-btn" + (wi === wordIdx ? " is-active" : "");
+            b.textContent = (wi + 1) + " " + words[wi];
+            b.onclick = function () {
+              if (busy) return;
+              wordIdx = wi;
+              customNote = "";
+              $("customNoteInput").value = "";
+              $("charCount").textContent = "0 / 60";
+              sfxChoice(1);
+              generateAndShowResult(true);
+            };
+            return b;
+          })
+        );
+      }
+
+      let rareOverlayTimer = null;
+
+      function playRareRitual() {
+        const pw = $("posterWrap");
+        const ov = $("rareInkOverlay");
+        if (!pw || !ov) return;
+        clearTimeout(rareOverlayTimer);
+        pw.classList.remove("is-rare-entering");
+        ov.classList.remove("is-playing");
+        if (reduced) {
+          ov.hidden = true;
+          return;
+        }
+        void pw.offsetWidth;
+        pw.classList.add("is-rare-entering");
+        ov.hidden = false;
+        void ov.offsetWidth;
+        ov.classList.add("is-playing");
+        rareOverlayTimer = setTimeout(function () {
+          ov.classList.remove("is-playing");
+          ov.hidden = true;
+          pw.classList.remove("is-rare-entering");
+        }, 3520);
+      }
+
+      function stopRareRitual() {
+        clearTimeout(rareOverlayTimer);
+        const pw = $("posterWrap");
+        const ov = $("rareInkOverlay");
+        if (pw) pw.classList.remove("is-rare-entering");
+        if (ov) {
+          ov.classList.remove("is-playing");
+          ov.hidden = true;
+        }
+      }
+
+      async function generateAndShowResult(isRefresh, rollRare) {
+        if (!isRefresh) {
+          lastCard = card;
+          bumpDailyCount();
+        }
+        const forceRare = window.location.search.indexOf("rare=1") !== -1;
+        if (rollRare !== false && (!isRefresh || rollRare === true)) {
+          currentRare = (rareEggs.length && (forceRare || Math.random() < RARE_RATE)) ? rareEggs[random(rareEggs.length)] : null;
+        }
+        const isRareNow = Boolean(!customNote && currentRare);
+        if (!currentMainLine || isRefresh) {
+          pickWordCopy(wordIdx);
+        }
+        const idStr = String(card).padStart(2, "0");
+        const entry = entries[wordIdx] || ["", ""];
+        const wordText = entry[0] || "";
+        const adviceText = customNote
+          ? customNote
+          : (isRareNow ? (currentRare.title + "\n" + currentRare.action) : (currentMiniAction || entry[1] || ""));
+        const qData = quotes[card - 1] || ["", ""];
+
+        $("posterWrap").classList.toggle("is-rare", isRareNow);
+        $("readingPairTag").textContent = idStr + "号 × " + wordText;
+        currentChainText = "今天抽到" + (isRareNow ? "稀有大吉签 · " : " ") + idStr + "号「" + wordText + "」，你抽到几号？ #心象卡";
+        $("btnCopyChain").textContent = isRareNow ? "复制大吉签文案" : "复制文案去发帖";
+
+        const pills = [];
+        if (isRareNow) pills.push({ text: "★ 大吉 · 拾光", rare: true });
+        if (qAnswers.q2) pills.push({ text: "遇到卡住：" + qAnswers.q2.label, rare: false });
+        if (qAnswers.q3) pills.push({ text: "常对自己说：" + qAnswers.q3.label, rare: false });
+        setChildren(
+          $("summaryStrip"),
+          pills.map(function (obj) {
+            const sp = document.createElement("span");
+            sp.className = obj.rare ? "rare-pill-tag" : "summary-pill";
+            sp.textContent = obj.text;
+            return sp;
+          })
+        );
+        $("summaryStrip").hidden = pills.length === 0;
+
+        $("quoteText").textContent = currentMainLine || qData[0] || "";
+        $("quoteSource").textContent = qData[0] ? ("雅句对照：" + qData[0] + (qData[1] || "")) : "";
+
+        const pWord = document.createElement("p");
+        pWord.className = "is-closing";
+        pWord.textContent = wordText + " · " + (customNote ? "留给自己的一句话" : (isRareNow ? "大吉 · 隐藏签" : "今日小动作"));
+        const pAdvice = document.createElement("p");
+        pAdvice.textContent = adviceText.replace(/\n/g, " ");
+        setChildren($("readingBody"), [pWord, pAdvice]);
+
+        renderWordPickerGrid();
+
+        const built = await renderPoster();
+        if (currentPosterBlobUrl && currentPosterBlobUrl !== built.dataUrl && window.URL && URL.revokeObjectURL) {
+          try { URL.revokeObjectURL(currentPosterBlobUrl); } catch (e) {}
+        }
+        currentPosterBlobUrl = (built.blob && built.dataUrl.indexOf("blob:") === 0) ? built.dataUrl : "";
+        poster = built;
+        $("posterImg").src = built.dataUrl;
+
+        const pw = $("posterWrap");
+        if (pw && !reduced && !isRareNow) {
+          pw.classList.remove("poster-spark");
+          void pw.offsetWidth;
+          pw.classList.add("poster-spark");
+        } else if (pw) {
+          pw.classList.remove("poster-spark");
+        }
+
+        if (!isRefresh) {
+          show(6);
+          sfxReveal(isRareNow);
+          if (isRareNow) {
+            playRareRitual();
+            showToast("★ 大吉 · 撞上隐藏签了");
+          } else {
+            stopRareRitual();
+          }
+        } else {
+          if (rollRare === true && isRareNow) {
+            sfxReveal(true);
+            playRareRitual();
+            showToast("★ 大吉 · 撞上隐藏签了");
+          } else {
+            if (!isRareNow) stopRareRitual();
+            showToast("换好了");
+          }
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      $("btnSwapWord").onclick = function () {
+        if (busy) return;
+        const pool = getActiveWordPool();
+        const alt = pool.filter(function (i) { return i !== wordIdx; });
+        const pickFrom = alt.length ? alt : entries.map(function (_, i) { return i; }).filter(function (i) { return i !== wordIdx; });
+        wordIdx = pickFrom[random(pickFrom.length)];
+        pickWordCopy(wordIdx);
+        customNote = "";
+        $("customNoteInput").value = "";
+        $("charCount").textContent = "0 / 60";
+        if ($("notMatchBubble")) { $("notMatchBubble").hidden = true; $("notMatchBubble").textContent = ""; }
+        sfxSlide(wordIdx);
+        generateAndShowResult(true, false);
+      };
+
+      if ($("btnNotMatch")) {
+        $("btnNotMatch").onclick = function () {
+          if (!notMatchLines.length) return;
+          notMatchIdx = (notMatchIdx + 1) % notMatchLines.length;
+          const line = notMatchLines[notMatchIdx];
+          const b = $("notMatchBubble");
+          if (b) {
+            b.hidden = false;
+            b.textContent = "「" + line + "」";
+          }
+          sfxChoice(0);
+        };
+      }
+
+      $("btnCopyChain").onclick = function () {
+        if (!currentChainText) return;
+        copyTextCompat(currentChainText).then(function (ok) {
+          showToast(ok ? "已复制，去发一条试试" : "请长按文字版手动复制");
+        });
+      };
+
+      $("pickerPoolToggle").onclick = function () {
+        pickerShowAll = !pickerShowAll;
+        renderWordPickerGrid();
+      };
+
+      $("customNoteInput").addEventListener("input", function () {
+        $("charCount").textContent = this.value.length + " / 60";
+      });
+
+      $("btnApplyCustom").onclick = async function () {
+        if (busy) return;
+        customNote = $("customNoteInput").value.trim();
+        busy = true;
+        this.disabled = true;
+        try {
+          await generateAndShowResult(true, false);
+        } finally {
+          busy = false;
+          this.disabled = false;
+        }
+      };
+
+      $("btnRestoreNote").onclick = async function () {
+        if (busy) return;
+        customNote = "";
+        $("customNoteInput").value = "";
+        $("charCount").textContent = "0 / 60";
+        busy = true;
+        this.disabled = true;
+        try {
+          await generateAndShowResult(true, false);
+          showToast("已恢复原卡文案");
+        } finally {
+          busy = false;
+          this.disabled = false;
+        }
+      };
+
+      $("btnSave").onclick = function () {
+        if (!poster || !poster.dataUrl) return;
+        const filename = "玉瑶司心象卡-" + String(card).padStart(2, "0") + "号-" + (words[wordIdx] || "") + ".png";
+        try {
+          const link = document.createElement("a");
+          if (poster.blob && window.URL && URL.createObjectURL) {
+            const u = URL.createObjectURL(poster.blob);
+            link.href = u;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+          } else {
+            link.href = poster.dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }
+          showToast("正在保存；没反应就长按图片存相册");
+        } catch (e) {
+          showToast("长按上方图片就能存到相册");
+        }
+      };
+
+      $("btnRedraw").onclick = function () {
+        resetRound();
+        current = null;
+        seenCards.clear();
+        card = 0;
+        mix();
+        show(0);
+      };
+
+      function setActiveDrawer(which) {
+        const isText = which === "text";
+        const isEdit = which === "edit";
+        const pt = $("panelText");
+        const pe = $("panelEdit");
+        const bt = $("tabTextBtn");
+        const be = $("tabEditBtn");
+        if (pt) pt.hidden = !isText;
+        if (pe) pe.hidden = !isEdit;
+        if (bt) {
+          bt.classList.toggle("is-active", isText);
+          bt.setAttribute("aria-selected", String(isText));
+          bt.textContent = isText ? "文字版 · 可复制 ▴" : "文字版 · 可复制 ▾";
+        }
+        if (be) {
+          be.classList.toggle("is-active", isEdit);
+          be.setAttribute("aria-selected", String(isEdit));
+          be.textContent = isEdit ? "换字卡 / 改字 ▴" : "换字卡 / 改字 ▾";
+        }
+      }
+
+      $("tabTextBtn").onclick = function () {
+        setActiveDrawer($("panelText").hidden ? "text" : "");
+      };
+      $("tabEditBtn").onclick = function () {
+        setActiveDrawer($("panelEdit").hidden ? "edit" : "");
+      };
+
+      /* ==================== 13. PHASE CONTROLLER ==================== */
+      function show(p, opts) {
+        opts = opts || {};
+        phase = p;
+        const isFlow = p >= 4;
+        main.classList.toggle("flow", isFlow);
+
+        $("questions").hidden = p !== 4;
+        $("result").hidden = p !== 6;
+        $("wordRecPanel").hidden = p !== 2;
+        main.classList.remove("has-rec-words");
+        if (p !== 0 && p !== 2) $("deckPoolToggle").hidden = true;
+
+        if (isFlow) {
+          window.scrollTo(0, 0);
+          requestAnimationFrame(function () { landscape(false); });
+          if (p === 4) renderQuestion(false);
+          return;
+        }
+
+        clearHoverFocus();
+        fan.classList.remove("is-drawing", "is-anim");
+        for (let i = 0; i < poolSlots.length; i++) {
+          poolSlots[i].classList.remove("is-picked", "is-dismissed");
+        }
+        fanAura.style.transform = "";
+        fanAura.classList.remove("is-gathering");
+        fanAura.classList.toggle("is-dim", p !== 0);
+
+        fan.hidden = p !== 0;
+        if (nav) nav.hidden = true;
+        shuffleBtn.hidden = p !== 0;
+        swapBtn.hidden = p !== 1;
+        recall.hidden = p < 2;
+
+        stage.style.cursor = p === 0 ? "grab" : "default";
+        solo.classList.remove("rolling");
+
+        if (p === 0) {
+          current = null;
+          seenCards.clear();
+          recall.innerHTML = "";
+          recall.onclick = null;
+          zoomSlot.innerHTML = "";
+          solo.innerHTML = "";
+          if (!deck.length) mix();
+          buildCardPool();
+          renderFan(0, false);
+          updateDeckPoolPill();
+          setTimeout(function () { triggerCardSheen(poolSlots[poolHalf]); }, 220);
+        }
+
+        $("title").textContent = ["心象卡", "你的图卡", "抽取字卡", "你的字卡"][p];
+        $("sub").textContent = [
+          "想着最近那件事，左右滑着挑一张",
+          "点图能放大，不顺眼就换一张",
+          "凭直觉点一下，摇个词出来",
+          "图和词凑一块儿了，瞧瞧长啥样"
+        ][p];
+        go.textContent = ["确认抽卡", "下一步 · 两道小题", "转罗盘抽词", "打开海报"][p];
+
+        const stepEls = document.querySelectorAll(".step b");
+        const stepMap = [0, 0, 2, 2];
+        for (let i = 0; i < stepEls.length; i++) {
+          stepEls[i].classList.toggle("on", i === stepMap[p]);
+        }
+
+        if (p === 1) {
+          mount3DFlip(card, Boolean(opts.instantFlip));
+        } else if (p >= 2) {
+          const isShortWord = p === 3 && (words[wordIdx] || "").length <= 2;
+          const existingOrbit = solo.querySelector(".orbit");
+          if (p === 3 && existingOrbit) {
+            existingOrbit.classList.add("is-landed");
+            existingOrbit.classList.toggle("is-short", isShortWord);
+            const st = existingOrbit.querySelector("strong");
+            if (st) {
+              st.setAttribute("aria-live", "polite");
+              st.textContent = words[wordIdx];
+            }
+          } else {
+            solo.innerHTML =
+              '<div class="orbit' + (p === 3 ? " is-landed" : "") + (isShortWord ? " is-short" : "") + '">' +
+              `<svg viewBox="0 0 220 220">${rings(110, 110, 102)}</svg>` +
+              '<strong aria-live="polite">' + (p === 2 ? "?" : words[wordIdx]) + "</strong></div>";
+          }
+          loadCard(card);
+          if (p === 2) renderWordRecPanel();
+        }
+        requestAnimationFrame(function () { landscape(false); });
+      }
+
+      function advance(explicitCardEl) {
+        if (busy) return;
+
+        if (phase === 0) {
+          busy = true;
+          card = deck[index];
+          seenCards.add(card);
+          loadCard(card);
+
+          if (reduced) {
+            busy = false;
+            show(1, { instantFlip: true });
+            return;
+          }
+
+          clearHoverFocus();
+          const pickedEl = (explicitCardEl && explicitCardEl.nodeType === 1) ? explicitCardEl : poolSlots[poolHalf];
+          fanAura.style.transform = "";
+          fanAura.classList.add("is-gathering");
+          void fan.offsetWidth;
+          fan.classList.add("is-drawing");
+          for (let i = 0; i < poolSlots.length; i++) {
+            poolSlots[i].classList.toggle("is-picked", poolSlots[i] === pickedEl);
+            poolSlots[i].classList.toggle("is-dismissed", poolSlots[i] !== pickedEl);
+          }
+          triggerCardSheen(pickedEl);
+
+          setTimeout(function () {
+            busy = false;
+            show(1);
+          }, 360);
+          return;
+        }
+
+        if (phase === 1) { qStep = 0; show(4); return; }
+        if (phase === 3) {
+          busy = true;
+          go.disabled = true;
+          go.textContent = "稍等…";
+          generateAndShowResult(false).catch(function () {
+            showToast("海报没生成出来，再点一次试试");
+          }).finally(function () {
+            busy = false;
+            go.disabled = false;
+            if (phase === 3) go.textContent = "打开海报";
+          });
+          return;
+        }
+
+        const pool = getActiveWordPool();
+        wordIdx = pool[random(pool.length)];
+        pickWordCopy(wordIdx);
+        busy = true;
+        go.disabled = true;
+        go.textContent = "转着呢…";
+        $("wordRecPanel").hidden = true;
+        main.classList.remove("has-rec-words");
+        $("deckPoolToggle").hidden = true;
+        solo.classList.add("rolling");
+        const out = solo.querySelector("strong");
+        out.setAttribute("aria-live", "off");
+
+        const totalSteps = isLowTier ? 22 : 32;
+        const rollPool = pool.length > 1 ? pool : entries.map(function (_, i) { return i; });
+        const distinctCount = new Set(rollPool.map(function (idx) { return words[idx]; })).size;
+        let step = 0;
+        const begin = performance.now();
+        let elapsed = 0;
+
+        function tick() {
+          if (step >= totalSteps || reduced) {
+            solo.classList.remove("rolling");
+            busy = false;
+            go.disabled = false;
+            show(3);
+            sfxCompassLand();
+            return;
+          }
+          let next;
+          let tries = 0;
+          do {
+            next = words[rollPool[random(rollPool.length)]];
+            tries++;
+          } while (
+            tries < 12 &&
+            distinctCount > 1 &&
+            (next === out.textContent || (distinctCount > 2 && step === totalSteps - 1 && next === words[wordIdx]))
+          );
+          out.textContent = next;
+          if (step % 2 === 0 || step > totalSteps - 9) sfxCompassTick(step / totalSteps);
+          elapsed += (30 + Math.pow(Math.floor(step / 2) + 1, 2) * (isLowTier ? 0.56 : 0.30)) / 2;
+          step++;
+          setTimeout(tick, Math.max(0, begin + elapsed - performance.now()));
+        }
+        tick();
+      }
+
+      go.onclick = function () { advance(null); };
+
+      /* ==================== 14. FIRST-OPEN 3D SPHERICAL CARD-CLOUD INTRO + BOOT ==================== */
+      function shouldPlayIntro() {
+        if (reduced) return false;
+        try {
+          if (window.location.search.indexOf("intro=1") !== -1) return true;
+          return sessionStorage.getItem("yys-intro-seen") !== "1";
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function markIntroSeen() {
+        try { sessionStorage.setItem("yys-intro-seen", "1"); } catch (e) {}
+      }
+
+      function startOpeningIntro(backDataUri) {
+        const overlay = $("introOverlay");
+        const cv = $("introCanvas");
+        if (!overlay || !cv) return;
+
+        let finished = false;
+        let rafId = 0;
+        let phaseMode = "orbit"; // orbit -> gather -> cut -> fan -> done
+        let actionStart = 0;
+        let cutSoundFired = false;
+        let fanSoundFired = false;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, isLowTier ? 1.25 : 1.5);
+        let W = window.innerWidth;
+        let H = window.innerHeight;
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        const ctx = cv.getContext("2d");
+
+        // Pre-bake rounded gold-trimmed card-back once (supports instant boot + hot swap!)
+        let introBackCanvas = null;
+        function applyBackDataUri(uri) {
+          if (!uri) return;
+          const backImg = new Image();
+          backImg.onload = function () {
+            try {
+              const bw = backImg.naturalWidth || 360;
+              const bh = backImg.naturalHeight || 600;
+              const oc = document.createElement("canvas");
+              oc.width = bw;
+              oc.height = bh;
+              const octx = oc.getContext("2d");
+              drawRoundedRect(octx, 0, 0, bw, bh, bw * 0.055);
+              octx.save();
+              octx.clip();
+              octx.drawImage(backImg, 0, 0, bw, bh);
+              octx.restore();
+              octx.strokeStyle = "rgba(232, 198, 132, 0.44)";
+              octx.lineWidth = Math.max(1.5, bw * 0.0055);
+              drawRoundedRect(octx, 1, 1, bw - 2, bh - 2, bw * 0.055);
+              octx.stroke();
+              introBackCanvas = oc;
+            } catch (e) {
+              introBackCanvas = backImg;
+            }
+          };
+          backImg.src = uri;
+        }
+        applyBackDataUri(backDataUri);
+        introHotSwapBack = applyBackDataUri;
+
+        // Pre-bake soft jade-gold core glow once (zero per-frame gradient allocation!)
+        const coreGlowCanvas = document.createElement("canvas");
+        coreGlowCanvas.width = 256;
+        coreGlowCanvas.height = 256;
+        const cgCtx = coreGlowCanvas.getContext("2d");
+        const cg = cgCtx.createRadialGradient(128, 128, 4, 128, 128, 124);
+        cg.addColorStop(0, "rgba(122, 184, 158, 0.18)");
+        cg.addColorStop(0.55, "rgba(52, 102, 92, 0.08)");
+        cg.addColorStop(1, "rgba(6, 16, 20, 0)");
+        cgCtx.fillStyle = cg;
+        cgCtx.fillRect(0, 0, 256, 256);
+
+        // Build airy Fibonacci 3D celestial shell + subtle drifting gold motes
+        const N = isLowTier ? 14 : 24;
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        const cards = [];
+        for (let i = 0; i < N; i++) {
+          const y = 1 - (i / (N - 1)) * 2;
+          const rad = Math.sqrt(Math.max(0, 1 - y * y));
+          const theta = goldenAngle * i;
+          const shellJitter = 0.78 + ((i * 7) % 5) * 0.11;
+          cards.push({
+            id: i,
+            bx: Math.cos(theta) * rad * shellJitter,
+            by: y * shellJitter,
+            bz: Math.sin(theta) * rad * shellJitter,
+            driftX: (i % 3 - 1) * 0.08,
+            driftY: ((i + 1) % 3 - 1) * 0.07,
+            wobblePhase: i * 1.43,
+            wobbleAmp: 0.06 + (i % 4) * 0.025,
+            selfSpin: (i % 2 === 0 ? 1 : -1) * (0.32 + (i % 5) * 0.07),
+            // Snapshot captured on tap for seamless Apple-spring collapse
+            sx: 0, sy: 0, sa: 0, ss: 1, so: 1
+          });
+        }
+
+        const motes = [];
+        const M = isLowTier ? 14 : 28;
+        for (let m = 0; m < M; m++) {
+          motes.push({
+            ang: (m / M) * Math.PI * 2,
+            dist: 0.16 + ((m * 37) % 100) / 135,
+            spd: (m % 2 ? 1 : -1) * (0.08 + (m % 5) * 0.025),
+            r: 0.9 + (m % 3) * 0.65,
+            phase: m * 0.9
+          });
+        }
+
+        function easeOutExpo(t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+        function easeInOutQuart(t) {
+          return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+        }
+
+        function getCardBaseSize() {
+          const sample = poolSlots[poolHalf];
+          if (sample && sample.offsetWidth) return sample.offsetWidth;
+          return Math.min(window.innerWidth * 0.41, window.innerHeight * 0.218, 182);
+        }
+
+        function getFanTargetCenterY() {
+          const stageRect = stage.getBoundingClientRect();
+          if (stageRect && stageRect.height > 0) return stageRect.top + stageRect.height * 0.5;
+          return H * 0.535;
+        }
+
+        function drawMiniCard(x, y, w, h, rot, alpha) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          if (introBackCanvas) {
+            ctx.drawImage(introBackCanvas, -w / 2, -h / 2, w, h);
+          } else {
+            drawRoundedRect(ctx, -w / 2, -h / 2, w, h, w * 0.055);
+            ctx.fillStyle = "#10282c";
+            ctx.fill();
+            ctx.strokeStyle = "#dfc184";
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        const t0 = performance.now();
+
+        function frame(now) {
+          if (finished) return;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+
+          const cx = W * 0.5;
+          const cy = getFanTargetCenterY();
+          const orbitCy = H * 0.50;
+          const Rx = Math.min(W * 0.42, 208);
+          const Ry = Math.min(H * 0.225, 202);
+          const Rz = Math.min(W * 0.40, H * 0.225, 196);
+          const R = Math.max(Rx, Ry);
+          const fanW = getCardBaseSize();
+          const fanH = fanW * (5 / 3);
+          const baseW = Math.min(fanW * 0.34, W < 760 ? 54 : 64);
+          const baseH = baseW * (5 / 3);
+          const elapsed = (now - t0) / 1000;
+
+          // Cached luminous jade-gold core & tilted celestial orbital rings
+          const ringCy = phaseMode === "orbit" ? orbitCy : cy;
+          const glowDiam = R * 1.84;
+          ctx.drawImage(coreGlowCanvas, cx - glowDiam / 2, ringCy - glowDiam / 2, glowDiam, glowDiam);
+          ctx.save();
+          ctx.strokeStyle = "rgba(226, 200, 144, 0.13)";
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.ellipse(cx, ringCy, Rx * 1.05, Ry * 0.42, -0.22, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(226, 200, 144, 0.09)";
+          ctx.beginPath();
+          ctx.ellipse(cx, ringCy, Rx * 0.88, Ry * 0.98, 0.35, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Drifting golden motes
+          for (let m = 0; m < motes.length; m++) {
+            const mo = motes[m];
+            const ang = mo.ang + elapsed * mo.spd;
+            const px = cx + Math.cos(ang) * W * mo.dist;
+            const py = ringCy + Math.sin(ang * 1.2) * H * mo.dist * 0.56;
+            const a = 0.18 + 0.36 * Math.sin(elapsed * 1.6 + mo.phase);
+            ctx.fillStyle = "rgba(250, 224, 162," + Math.max(0.06, a).toFixed(2) + ")";
+            ctx.beginPath();
+            ctx.arc(px, py, mo.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (phaseMode === "orbit") {
+            const rotY = elapsed * 0.38;
+            const rotX = 0.28 + Math.sin(elapsed * 0.26) * 0.16;
+            const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+            const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+            const focal = 560;
+
+            const projected = [];
+            for (let i = 0; i < cards.length; i++) {
+              const c = cards[i];
+              const wob = 1 + Math.sin(elapsed * 1.15 + c.wobblePhase) * c.wobbleAmp;
+              const rx = (c.bx + Math.sin(elapsed * 0.7 + c.wobblePhase) * c.driftX) * Rx * wob;
+              const ry = (c.by + Math.cos(elapsed * 0.62 + c.wobblePhase) * c.driftY) * Ry * wob;
+              const rz = c.bz * Rz * wob;
+
+              const x1 = rx * cosY - rz * sinY;
+              const z1 = rx * sinY + rz * cosY;
+              const y2 = ry * cosX - z1 * sinX;
+              const z2 = ry * sinX + z1 * cosX;
+
+              const scale = focal / (focal - z2 * 0.90);
+              const px = cx + x1 * scale;
+              const py = orbitCy + y2 * scale;
+              const ang = Math.sin(elapsed * c.selfSpin + c.wobblePhase) * 0.68 + x1 / (Rx * 2.8);
+              const depthNorm = Math.max(0, Math.min(1, (z2 + Rz * 1.15) / (2.3 * Rz)));
+              const alpha = 0.22 + depthNorm * 0.78;
+
+              c.sx = px; c.sy = py; c.sa = ang; c.ss = (baseW * scale) / fanW; c.so = alpha;
+              projected.push({ z: z2, x: px, y: py, w: baseW * scale, h: baseH * scale, ang: ang, alpha: alpha });
+            }
+            projected.sort(function (a, b) { return a.z - b.z; });
+            for (let i = 0; i < projected.length; i++) {
+              const p = projected[i];
+              drawMiniCard(p.x, p.y, p.w, p.h, p.ang, p.alpha);
+            }
+          } else {
+            const dt = now - actionStart;
+            const tGatherEnd = 440;
+            const tHoldEnd = 590;   // +0.15s velvet settle cushion at gather moment!
+            const tCutEnd = 1030;
+            const tFanEnd = 1610;
+
+            if (dt < tGatherEnd) {
+              // Expanding gold ink-ripple ring at tap center
+              const rt = easeOutCubic(dt / tGatherEnd);
+              ctx.save();
+              ctx.strokeStyle = "rgba(244, 214, 142," + ((1 - rt) * 0.56).toFixed(2) + ")";
+              ctx.lineWidth = 2.2 * (1 - rt) + 0.6;
+              ctx.beginPath();
+              ctx.arc(cx, cy, 28 + rt * Math.min(W, H) * 0.44, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+
+              for (let i = 0; i < cards.length; i++) {
+                const c = cards[i];
+                const localT = Math.max(0, Math.min(1, (dt - i * 4.2) / (tGatherEnd - 95)));
+                const e = 0.35 * easeInOutQuart(localT) + 0.65 * easeOutExpo(localT);
+                const targetW = fanW * (0.95 + (i / cards.length) * 0.05);
+                const wNow = (c.ss * fanW) + (targetW - c.ss * fanW) * e;
+                const hNow = wNow * (5 / 3);
+                const xNow = c.sx + (cx - c.sx) * e;
+                const yNow = c.sy + (cy - c.sy) * e - (i % 5) * 0.9 * e;
+                const angNow = c.sa * (1 - e) + ((i - cards.length / 2) * 0.006) * e;
+                const alNow = c.so + (1 - c.so) * e;
+                drawMiniCard(xNow, yNow, wNow, hNow, angNow, alNow);
+              }
+            } else if (dt < tHoldEnd) {
+              // +0.15s silky velvet cushion: cards breathe together into one crisp stack with soft gold glint!
+              const ht = (dt - tGatherEnd) / (tHoldEnd - tGatherEnd);
+              const pulse = 1 + 0.032 * Math.sin(ht * Math.PI);
+              const stackCount = Math.min(poolSlots.length || 9, 9);
+              for (let k = stackCount - 1; k >= 0; k--) {
+                drawMiniCard(cx, cy - k * 0.95, fanW * pulse, fanH * pulse, 0, 1);
+              }
+              ctx.save();
+              ctx.strokeStyle = "rgba(250, 224, 152," + (Math.sin(ht * Math.PI) * 0.58).toFixed(2) + ")";
+              ctx.lineWidth = 2.0;
+              drawRoundedRect(ctx, cx - (fanW * pulse) / 2, cy - (fanH * pulse) / 2, fanW * pulse, fanH * pulse, fanW * 0.06);
+              ctx.stroke();
+              ctx.restore();
+            } else if (dt < tCutEnd) {
+              if (!cutSoundFired) { cutSoundFired = true; sfxIntroCut(); }
+              const ct = (dt - tHoldEnd) / (tCutEnd - tHoldEnd);
+              // Crisp deck cut: split left/right then snap cleanly back together!
+              const splitCurve = Math.sin(ct * Math.PI);
+              const splitX = fanW * 0.58 * easeInOutQuart(splitCurve);
+              const packetCount = Math.min(poolSlots.length || 11, 11);
+              const punch = ct > 0.85 ? 1 + 0.04 * Math.sin(((ct - 0.85) / 0.15) * Math.PI) : 1;
+
+              const swapDone = ct >= 0.5;
+              const order = swapDone ? [1, 0] : [0, 1];
+              for (let grp = 0; grp < 2; grp++) {
+                const isUpper = order[grp] === 0;
+                const dir = isUpper ? -1 : 1;
+                const offX = dir * splitX;
+                const offY = (isUpper ? -12 : 10) * splitCurve;
+                const rot = dir * 0.14 * splitCurve;
+                const subN = Math.ceil(packetCount / 2);
+                for (let k = 0; k < subN; k++) {
+                  drawMiniCard(cx + offX + (k - 2) * 0.8, cy + offY - k * 1.2, fanW * punch, fanH * punch, rot, 1);
+                }
+              }
+            } else if (dt < tFanEnd) {
+              if (!fanSoundFired) { fanSoundFired = true; sfxIntroFan(); }
+              const ft = Math.min(1, (dt - tCutEnd) / (tFanEnd - tCutEnd));
+              const e = easeOutExpo(ft);
+              const slotCount = poolSlots.length || 11;
+              const half = Math.floor(slotCount / 2);
+              const dx = fanW * (W < 760 ? 0.275 : 0.25);
+
+              // Exact pixel & scale match to real renderFan() (4.0/29 deg, sc = 0.96 + centerLift * 0.06!)
+              const drawOrder = [];
+              for (let idx = 0; idx < slotCount; idx++) drawOrder.push(idx);
+              drawOrder.sort(function (a, b) { return Math.abs(b - half) - Math.abs(a - half); });
+
+              for (let q = 0; q < drawOrder.length; q++) {
+                const idx = drawOrder[q];
+                const i = idx - half;
+                const k = Math.abs(i);
+                const aDeg = i * Math.min(4.0, 29 / Math.max(4, half));
+                const tx = i * dx;
+                const tyBase = tx * Math.tan((aDeg * Math.PI) / 360);
+                const centerLift = Math.max(0, 1 - k);
+                const arcLift = (1 - centerLift) * Math.min(k, 3) * fanW * 0.036 - centerLift * fanW * 0.056;
+                const scTarget = 0.96 + centerLift * 0.06;
+                const scNow = 1 + (scTarget - 1) * e;
+                const ty = tyBase + arcLift;
+                const op = k < 0.5 ? 1 : Math.max(0.50, 0.94 - k * 0.068);
+                drawMiniCard(
+                  cx + tx * e,
+                  cy + ty * e,
+                  fanW * scNow,
+                  fanH * scNow,
+                  (aDeg * Math.PI / 180) * e,
+                  1 + (op - 1) * e
+                );
+              }
+            } else {
+              // Seamless fade-out revealing the REAL interactive #fan at exact pixel positions + sheen!
+              finished = true;
+              introHotSwapBack = null;
+              if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+              window.removeEventListener("resize", onResizeIntro);
+              main.classList.remove("is-intro-active");
+              overlay.classList.add("is-fading");
+              setTimeout(function () {
+                triggerCardSheen(poolSlots[poolHalf]);
+                if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+              }, 260);
+              return;
+            }
+          }
+
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function triggerGather() {
+          if (phaseMode !== "orbit" || finished) return;
+          markIntroSeen();
+          phaseMode = "gather";
+          actionStart = performance.now();
+          overlay.classList.add("is-gathering");
+          sfxIntroGather();
+        }
+
+        function onResizeIntro() {
+          W = window.innerWidth;
+          H = window.innerHeight;
+          cv.width = Math.round(W * dpr);
+          cv.height = Math.round(H * dpr);
+        }
+
+        overlay.addEventListener("click", triggerGather);
+        overlay.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); triggerGather(); }
+        });
+        window.addEventListener("resize", onResizeIntro, { passive: true });
+
+        main.classList.add("is-intro-active");
+        overlay.hidden = false;
+        rafId = requestAnimationFrame(frame);
+      }
+
+      mix();
+      buildCardPool();
+      landscape(true);
+      show(0);
+
+      const willIntro = shouldPlayIntro();
+      if (willIntro) {
+        startOpeningIntro("");
+      }
+
+      bakeBrandAndBack(function (src) {
+        for (let i = 0; i < poolSlots.length; i++) {
+          const img = poolSlots[i].querySelector(".card-back-img");
+          if (img) img.src = src;
+        }
+        const flipBackImg = solo.querySelector(".flip-face--back .card-back-img");
+        if (flipBackImg) flipBackImg.src = src;
+        if (introHotSwapBack) introHotSwapBack(src);
+        schedulePreloadAround(index);
+      });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          landscape(true);
+          if (phase === 0) {
+            buildCardPool();
+            cachedCardW = (poolSlots[poolHalf] && poolSlots[poolHalf].offsetWidth) || 0;
+            renderFan(0, false);
+          }
+        }, 150);
+      });
+    })();
+  </script>
+</body>
+</html>
