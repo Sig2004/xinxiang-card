@@ -1,0 +1,62 @@
+name: Copy from OH and deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  copy-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+
+      - name: Copy site from Sig2004/OH (only if not copied yet)
+        run: |
+          if [ -f index.html ]; then
+            echo "index.html already exists, skipping copy so later edits are never overwritten."
+            exit 0
+          fi
+          git clone --depth 1 https://github.com/Sig2004/OH.git /tmp/oh-source
+          rsync -a --exclude='.git' --exclude='.github/workflows/copy-and-deploy.yml' /tmp/oh-source/ ./
+          ls -la
+          test -f index.html
+
+      - name: Commit copied files back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Copy site from Sig2004/OH"
+            git push origin HEAD:main
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
